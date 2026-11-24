@@ -1,0 +1,323 @@
+[
+  {
+    "question": "介绍一下低代码平台",
+    "sources": [
+      "low-code-schema"
+    ],
+    "expected": "结构化配置",
+    "answer": "我参与的低代码 AI 应用装配平台，核心流程是：模型生成结构化配置，经 Schema 校验与修复后，进入页面渲染和代码生成。组件工具注册表会约束模型可使用的组件。Schema 校验能检查字段类型、必填项和组件约束，但不能保证业务逻辑正确。RAG 在简历中属于后续扩展能力，并非已确认上线的功能。",
+    "first": 2.9401132439961657,
+    "elapsed": 3.520956919004675,
+    "terminal": "done",
+    "ledger": {
+      "state": "done",
+      "sources": "low-code-schema,schema-notes",
+      "amount": 71400
+    }
+  },
+  {
+    "question": "Schema 校验后做什么？",
+    "sources": [
+      "low-code-schema"
+    ],
+    "expected": "页面渲染",
+    "answer": "Schema 校验与修复通过后，结构化配置进入页面渲染和代码生成。校验通过不代表业务逻辑一定正确。",
+    "first": 3.569543642021017,
+    "elapsed": 3.9419342360051814,
+    "terminal": "done",
+    "ledger": {
+      "state": "done",
+      "sources": "low-code-schema,schema-notes",
+      "amount": 51100
+    }
+  },
+  {
+    "question": "低代码平台的 RAG 是否上线？",
+    "sources": [
+      "low-code-schema"
+    ],
+    "expected": "后续扩展",
+    "answer": "没有依据确认 RAG 已上线。简历将它描述为后续扩展能力。",
+    "first": 2.47760118599399,
+    "elapsed": 2.640459424990695,
+    "terminal": "done",
+    "ledger": {
+      "state": "done",
+      "sources": "low-code-schema,schema-notes",
+      "amount": 50200
+    }
+  },
+  {
+    "question": "低代码成功率是多少？",
+    "sources": [
+      "low-code-schema"
+    ],
+    "expected": "没有统计",
+    "answer": "目前没有经过确认的低代码平台成功率数据，因此不提供具体数字。",
+    "first": 2.2932745019788854,
+    "elapsed": 2.446450769988587,
+    "terminal": "done",
+    "ledger": {
+      "state": "done",
+      "sources": "low-code-schema,schema-notes",
+      "amount": 52300
+    }
+  },
+  {
+    "question": "物流的 200+ 指什么？",
+    "sources": [
+      "logistics-lists"
+    ],
+    "expected": "标准化列表页",
+    "answer": "指物流数字化平台中由 JSON Schema 驱动的 200 多个标准化列表页，不代表 200 多个项目或业务组件。",
+    "first": 2.5181443220062647,
+    "elapsed": 2.837349606998032,
+    "terminal": "done",
+    "ledger": {
+      "state": "done",
+      "sources": "logistics-lists",
+      "amount": 43700
+    }
+  },
+  {
+    "question": "物流有哪些组件？",
+    "sources": [
+      "logistics-lists"
+    ],
+    "expected": "轨迹回放",
+    "answer": "已确认的业务组件包括动态表格、多级联动表单和轨迹回放。",
+    "first": 3.5879528709920123,
+    "elapsed": 3.7662498069985304,
+    "terminal": "done",
+    "ledger": {
+      "state": "done",
+      "sources": "logistics-lists",
+      "amount": 37900
+    }
+  },
+  {
+    "question": "保险的 200+ 指什么？",
+    "sources": [
+      "insurance-validation"
+    ],
+    "expected": "校验场景",
+    "answer": "保险中介 SaaS 平台的动态校验系统覆盖 200 多个业务场景；不是已确认的页面数或组件数。",
+    "first": 2.5495031210011803,
+    "elapsed": 2.8908548660110682,
+    "terminal": "done",
+    "ledger": {
+      "state": "done",
+      "sources": "insurance-validation",
+      "amount": 43300
+    }
+  },
+  {
+    "question": "保险的中间层做什么？",
+    "sources": [
+      "insurance-validation"
+    ],
+    "expected": "聚合",
+    "answer": "保险中介 SaaS 平台的 Node 中间层负责聚合微服务接口，便于前端获取所需数据。具体接口范围和个人实现细节未确认。",
+    "first": 1.782559222978307,
+    "elapsed": 2.066909527988173,
+    "terminal": "done",
+    "ledger": {
+      "state": "done",
+      "sources": "insurance-validation",
+      "amount": 48900
+    }
+  },
+  {
+    "question": "物流和保险的 200+ 能直接相加吗？",
+    "sources": [
+      "logistics-lists",
+      "insurance-validation"
+    ],
+    "expected": "不同口径",
+    "answer": "不能直接相加。物流的 200+ 指标准化列表页，保险的 200+ 指动态校验覆盖的业务场景，统计对象不同；也未确认两者是否有重叠。",
+    "first": 2.5455415030010045,
+    "elapsed": 3.3354302850202657,
+    "terminal": "done",
+    "ledger": {
+      "state": "done",
+      "sources": "logistics-lists,insurance-validation",
+      "amount": 58800
+    }
+  },
+  {
+    "question": "刚才第二个项目有哪些校验？",
+    "sources": [
+      "insurance-validation"
+    ],
+    "expected": "保险校验",
+    "answer": "已知的是保险中介 SaaS 平台的动态校验系统覆盖 200 多个业务场景；具体有哪些校验规则或类型，现有资料未说明。",
+    "first": 1.6384962560259737,
+    "elapsed": 1.9398058810038492,
+    "terminal": "done",
+    "ledger": {
+      "state": "done",
+      "sources": "insurance-validation",
+      "amount": 52600
+    }
+  },
+  {
+    "question": "质量平台如何分工？",
+    "sources": [
+      "quality-architecture"
+    ],
+    "expected": "Spring Boot",
+    "answer": "质量 AI 平台的分工是：吴超负责整体架构和 Python Worker；React 控制台面向业务用户，Spring Boot API 受理并持久化任务，Python Worker 独立领取、执行任务并记录结果，进程间共享 PostgreSQL。各模块由谁具体实现，现有资料未说明。",
+    "first": 8.169832414016128,
+    "elapsed": 9.389169655012665,
+    "terminal": "done",
+    "ledger": {
+      "state": "done",
+      "sources": "quality-architecture,quality-execution,quality-gateway,quality-budget",
+      "amount": 88700
+    }
+  },
+  {
+    "question": "质量平台是谁负责架构？",
+    "sources": [
+      "quality-architecture"
+    ],
+    "expected": "吴超",
+    "answer": "吴超负责质量 AI 平台的整体架构。",
+    "first": 8.320361088000936,
+    "elapsed": 8.632320686010644,
+    "terminal": "done",
+    "ledger": {
+      "state": "done",
+      "sources": "quality-architecture,quality-execution,quality-gateway,quality-budget",
+      "amount": 61500
+    }
+  },
+  {
+    "question": "其中 Worker 如何接任务？",
+    "sources": [
+      "quality-execution"
+    ],
+    "expected": "租约",
+    "answer": "Python Worker 领取任务时获取租约，执行期间续租并记录结果。租约过期后允许其他 Worker 接管；接管时会结合已有步骤状态处理，不能把结果未知的外部调用直接当作失败重试。",
+    "first": 3.887409666000167,
+    "elapsed": 4.36616147699533,
+    "terminal": "done",
+    "ledger": {
+      "state": "done",
+      "sources": "quality-execution,quality-architecture,quality-gateway,quality-budget",
+      "amount": 78400
+    }
+  },
+  {
+    "question": "失联后是否总可以重试？",
+    "sources": [
+      "quality-execution"
+    ],
+    "expected": "未知外部调用",
+    "answer": "不能。租约过期后可以接管任务，但需要结合已有步骤状态；对于结果未知的外部调用，不能直接当作失败重试。",
+    "first": 6.99539610199281,
+    "elapsed": 7.403533392003737,
+    "terminal": "done",
+    "ledger": {
+      "state": "done",
+      "sources": "quality-architecture,quality-execution,quality-gateway,quality-budget",
+      "amount": 70000
+    }
+  },
+  {
+    "question": "质量平台怎样接 GPT？",
+    "sources": [
+      "quality-gateway"
+    ],
+    "expected": "流式",
+    "answer": "吴超负责 GPT 接入：Python 使用 httpx 发起带 Bearer 鉴权的 Chat Completions 请求，逐段读取 SSE，并提取最终 token 用量；同时处理超时和不完整响应。",
+    "first": 2.5994571660121437,
+    "elapsed": 2.865979057009099,
+    "terminal": "done",
+    "ledger": {
+      "state": "done",
+      "sources": "quality-gateway,quality-architecture,quality-execution,quality-budget",
+      "amount": 72600
+    }
+  },
+  {
+    "question": "GPT 用量从哪里取？",
+    "sources": [
+      "quality-gateway"
+    ],
+    "expected": "token",
+    "answer": "从 Chat Completions 的 SSE 响应中提取最终 token 用量。若响应不完整、用量未知，则按平台的费用控制规则保留预留。",
+    "first": 2.4657859790022485,
+    "elapsed": 2.7588732980075292,
+    "terminal": "done",
+    "ledger": {
+      "state": "done",
+      "sources": "quality-gateway,quality-architecture,quality-execution,quality-budget",
+      "amount": 71600
+    }
+  },
+  {
+    "question": "质量平台如何控制预算？",
+    "sources": [
+      "quality-budget"
+    ],
+    "expected": "预留",
+    "answer": "吴超负责预算控制：调用前在 SQLite 事务中按最坏费用预留，收到用量后再结算；若调用断流或用量未知，则保留预留。简历助手另有独立的每月 20 美元预算。",
+    "first": 5.28571571901557,
+    "elapsed": 5.873960254015401,
+    "terminal": "done",
+    "ledger": {
+      "state": "done",
+      "sources": "quality-budget,quality-architecture,quality-execution,quality-gateway",
+      "amount": 80000
+    }
+  },
+  {
+    "question": "断流时预算如何处理？",
+    "sources": [
+      "quality-budget"
+    ],
+    "expected": "保留预留",
+    "answer": "断流导致用量未知时，平台保留调用前的费用预留，不按未知用量结算。",
+    "first": 3.7696212320006453,
+    "elapsed": 4.117545727989636,
+    "terminal": "done",
+    "ledger": {
+      "state": "done",
+      "sources": "quality-budget,quality-architecture,quality-execution,quality-gateway",
+      "amount": 65700
+    }
+  },
+  {
+    "question": "质量平台实际省了多少钱？",
+    "sources": [
+      "quality-budget"
+    ],
+    "expected": "资料未提供",
+    "answer": "现有资料没有记录质量平台实际节省金额，因此无法提供具体数字。",
+    "first": 5.563421211001696,
+    "elapsed": 5.745492710993858,
+    "terminal": "done",
+    "ledger": {
+      "state": "done",
+      "sources": "quality-architecture,quality-execution,quality-gateway,quality-budget",
+      "amount": 59600
+    }
+  },
+  {
+    "question": "质量平台故障率降低了多少？",
+    "sources": [
+      "quality-architecture"
+    ],
+    "expected": "资料未提供",
+    "answer": "现有资料没有记录质量平台故障率的变化数据，无法提供具体降幅。",
+    "first": 4.5414358459820505,
+    "elapsed": 5.309795729001053,
+    "terminal": "done",
+    "ledger": {
+      "state": "done",
+      "sources": "quality-architecture,quality-execution,quality-gateway,quality-budget",
+      "amount": 59200
+    }
+  }
+]

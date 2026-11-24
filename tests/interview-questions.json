@@ -1,0 +1,143 @@
+[
+  {
+    "question": "介绍一下低代码平台",
+    "sources": [
+      "low-code-schema"
+    ],
+    "expected": "结构化配置"
+  },
+  {
+    "question": "Schema 校验后做什么？",
+    "sources": [
+      "low-code-schema"
+    ],
+    "expected": "页面渲染"
+  },
+  {
+    "question": "低代码平台的 RAG 是否上线？",
+    "sources": [
+      "low-code-schema"
+    ],
+    "expected": "后续扩展"
+  },
+  {
+    "question": "低代码成功率是多少？",
+    "sources": [
+      "low-code-schema"
+    ],
+    "expected": "没有统计"
+  },
+  {
+    "question": "物流的 200+ 指什么？",
+    "sources": [
+      "logistics-lists"
+    ],
+    "expected": "标准化列表页"
+  },
+  {
+    "question": "物流有哪些组件？",
+    "sources": [
+      "logistics-lists"
+    ],
+    "expected": "轨迹回放"
+  },
+  {
+    "question": "保险的 200+ 指什么？",
+    "sources": [
+      "insurance-validation"
+    ],
+    "expected": "校验场景"
+  },
+  {
+    "question": "保险的中间层做什么？",
+    "sources": [
+      "insurance-validation"
+    ],
+    "expected": "聚合"
+  },
+  {
+    "question": "物流和保险的 200+ 能直接相加吗？",
+    "sources": [
+      "logistics-lists",
+      "insurance-validation"
+    ],
+    "expected": "不同口径"
+  },
+  {
+    "question": "刚才第二个项目有哪些校验？",
+    "sources": [
+      "insurance-validation"
+    ],
+    "expected": "保险校验"
+  },
+  {
+    "question": "质量平台如何分工？",
+    "sources": [
+      "quality-architecture"
+    ],
+    "expected": "Spring Boot"
+  },
+  {
+    "question": "质量平台是谁负责架构？",
+    "sources": [
+      "quality-architecture"
+    ],
+    "expected": "吴超"
+  },
+  {
+    "question": "其中 Worker 如何接任务？",
+    "sources": [
+      "quality-execution"
+    ],
+    "expected": "租约"
+  },
+  {
+    "question": "失联后是否总可以重试？",
+    "sources": [
+      "quality-execution"
+    ],
+    "expected": "未知外部调用"
+  },
+  {
+    "question": "质量平台怎样接 GPT？",
+    "sources": [
+      "quality-gateway"
+    ],
+    "expected": "流式"
+  },
+  {
+    "question": "GPT 用量从哪里取？",
+    "sources": [
+      "quality-gateway"
+    ],
+    "expected": "token"
+  },
+  {
+    "question": "质量平台如何控制预算？",
+    "sources": [
+      "quality-budget"
+    ],
+    "expected": "预留"
+  },
+  {
+    "question": "断流时预算如何处理？",
+    "sources": [
+      "quality-budget"
+    ],
+    "expected": "保留预留"
+  },
+  {
+    "question": "质量平台实际省了多少钱？",
+    "sources": [
+      "quality-budget"
+    ],
+    "expected": "资料未提供"
+  },
+  {
+    "question": "质量平台故障率降低了多少？",
+    "sources": [
+      "quality-architecture"
+    ],
+    "expected": "资料未提供"
+  }
+]

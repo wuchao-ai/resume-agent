@@ -1,0 +1,18 @@
+[Unit]
+Description=Interactive resume
+After=network.target
+[Service]
+User=resume-agent
+Group=resume-agent
+WorkingDirectory=/opt/resume-agent/current
+EnvironmentFile=/etc/resume-agent.env
+ExecStart=/opt/resume-agent/current/.venv/bin/python -m uvicorn backend.app:app --host 127.0.0.1 --port 4189 --proxy-headers --forwarded-allow-ips 127.0.0.1
+Restart=on-failure
+StateDirectory=resume-agent
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+[Install]
+WantedBy=multi-user.target
