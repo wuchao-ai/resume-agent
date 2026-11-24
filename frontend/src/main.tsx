@@ -31,7 +31,7 @@ type Msg = {
   sources?: string[];
   projects?: string[];
 };
-type Balance = { remaining: number; verified: boolean; trial: number };
+type Balance = { remaining: number };
 const url = (path: string) => new URL("api/" + path, document.baseURI).href;
 function App() {
   const [en, language] = useState(false),
@@ -39,14 +39,8 @@ function App() {
     [msgs, messages] = useState<Msg[]>([]),
     [busy, loading] = useState(false),
     [err, error] = useState("");
-  const [balance, setBalance] = useState<Balance | null>(null),
-    [verify, verification] = useState(false),
-    [email, setEmail] = useState(""),
-    [code, setCode] = useState(""),
-    [sent, codeSent] = useState(false);
+  const [balance, setBalance] = useState<Balance | null>(null);
   const [jd, setJD] = useState(false);
-  const [pending, savePending] = useState(""),
-    [mailBusy, mailLoading] = useState(false);
   const list = useRef<HTMLDivElement>(null),
     flight = useRef(false),
     box = useRef<HTMLTextAreaElement>(null);
@@ -69,10 +63,6 @@ function App() {
     return (
       (
         {
-          verify_email: t(
-            "前 5 次体验已用完，验证邮箱后继续。",
-            "Verify your email to continue after five questions.",
-          ),
           quota_exhausted: t(
             "20 次提问已用完。",
             "All 20 questions have been used.",
@@ -80,15 +70,6 @@ function App() {
           monthly_budget: t(
             "本月 GPT 预算已用完。",
             "The monthly GPT budget is exhausted.",
-          ),
-          mail_unavailable: t(
-            "验证码邮件服务尚未配置。",
-            "Email delivery is not configured yet.",
-          ),
-          invalid_code: t("验证码错误或已过期。", "Invalid or expired code."),
-          mail_rate_limit: t(
-            "发送过于频繁，请稍后再试。",
-            "Please wait before requesting another code.",
           ),
           model_unavailable: t(
             "模型服务暂不可用，请稍后再试。",
@@ -145,10 +126,6 @@ function App() {
         const e = await r.json();
         messages(original);
         edit(text);
-        if (e.error === "verify_email") {
-          savePending(id);
-          verification(true);
-        }
         throw Error(e.error);
       }
       const reader = r.body!.getReader(),
@@ -198,33 +175,6 @@ function App() {
       loading(false);
       refresh().catch(() => {});
       box.current?.focus();
-    }
-  }
-  async function mail(action: "send" | "confirm") {
-    mailLoading(true);
-    error("");
-    try {
-      const r = await fetch(url("verify/" + action), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, code }),
-      });
-      const data = await r.json();
-      if (!r.ok) throw Error(data.error);
-      if (action === "send") codeSent(true);
-      else {
-        setBalance(data);
-        verification(false);
-        if (pending && input) {
-          const id = pending;
-          savePending("");
-          await ask(input, id as ReturnType<typeof crypto.randomUUID>);
-        }
-      }
-    } catch (e) {
-      error(why(e instanceof Error ? e.message : ""));
-    } finally {
-      mailLoading(false);
     }
   }
   const start = t(
@@ -418,36 +368,6 @@ function App() {
                   {err}
                 </div>
               )}
-              {verify && (
-                <div className="verify">
-                  <input
-                    aria-label="Email"
-                    type="email"
-                    placeholder="Email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                  />
-                  <button disabled={mailBusy} onClick={() => mail("send")}>
-                    {t("发送验证码", "Send code")}
-                  </button>
-                  {sent && (
-                    <>
-                      <input
-                        placeholder="Code"
-                        value={code}
-                        onChange={(e) => setCode(e.target.value)}
-                      />
-                      <button
-                        disabled={mailBusy}
-                        onClick={() => mail("confirm")}
-                      >
-                        {t("验证", "Verify")}
-                      </button>
-                    </>
-                  )}
-                  <button onClick={() => verification(false)}>×</button>
-                </div>
-              )}
               <div className="field">
                 <textarea
                   ref={box}
@@ -494,14 +414,9 @@ function App() {
                 </button>{" "}
                 ·{" "}
                 {t(
-                  "Enter 发送 · Shift + Enter 换行 · 前 5 次免验证",
-                  "Enter to send · Shift + Enter for a new line · 5 questions before verification",
+                  "Enter 发送 · Shift + Enter 换行 · 每位访客可直接提问 20 次",
+                  "Enter to send · Shift + Enter for a new line · 20 questions per browser",
                 )}{" "}
-                {!balance?.verified && (
-                  <button className="link" onClick={() => verification(true)}>
-                    {t("验证邮箱", "Verify email")}
-                  </button>
-                )}
               </small>
             </div>
           </section>

@@ -8,7 +8,7 @@ from unittest.mock import patch
 from uuid import uuid4
 import httpx
 from fastapi.testclient import TestClient
-from backend import app as api, mail, store
+from backend import app as api, store
 from backend.knowledge import load_public
 from backend.search import retrieve
 
@@ -36,7 +36,7 @@ class Contract(unittest.TestCase):
         self.client.__enter__()
         self.addCleanup(self.client.__exit__, None, None, None)
         with store.db(True) as c:
-            c.execute("TRUNCATE review,question,visitor,otp,deliveries")
+            c.execute("TRUNCATE review,question,visitor")
         self.client.get("/api/session")
         self.calls = []
         self.mode = "success"
@@ -80,30 +80,15 @@ class Contract(unittest.TestCase):
             "/api/chat", json={"id": str(uuid4()), "text": text, **kw}
         )
 
-    def confirm(self, client, subject="person@example.com"):
-        with store.db(True) as c:
-            c.execute(
-                "INSERT INTO otp VALUES(%s,%s,4102444800,0) ON CONFLICT(subject) DO UPDATE SET code=excluded.code,tries=0,expires=excluded.expires",
-                (store.digest(subject), store.digest(store.digest(subject) + "123456")),
-            )
-        return client.post(
-            "/api/verify/confirm", json={"email": subject, "code": "123456"}
-        )
-
-    def test_two_browsers(self):
-        for i in range(5):
+    def test_browser_quota(self):
+        for i in range(20):
             self.assertEqual(self.ask().status_code, 200)
-        self.assertEqual(self.ask().json()["error"], "verify_email")
-        self.assertEqual(self.confirm(self.client).json()["remaining"], 15)
-        self.ask()
-        other = TestClient(api.app, base_url="https://site.test")
-        other.get("/api/session")
-        self.assertEqual(self.confirm(other).json()["remaining"], 14)
-        for i in range(14):
-            self.assertEqual(self.ask(client=other).status_code, 200)
+            self.assertEqual(self.client.get("/api/session").json(), {"remaining":19-i})
         self.assertEqual(self.ask().json()["error"], "quota_exhausted")
         self.assertEqual(len(self.calls), 20)
-        self.assertEqual(self.client.get("/api/session").json()["remaining"], 0)
+        other = TestClient(api.app, base_url="https://site.test")
+        self.assertEqual(other.get("/api/session").json(), {"remaining":20})
+        self.assertEqual(self.client.post("/api/verify/send",json={}).status_code in (404,405),True)
 
     def test_idempotency_billing_failure(self):
         rid = str(uuid4())
@@ -129,9 +114,9 @@ class Contract(unittest.TestCase):
             except store.Refused:
                 return False
 
-        self.assertEqual(sum(book(i) for i in range(4)), 4)
+        self.assertEqual(sum(book(i) for i in range(19)), 19)
         with ThreadPoolExecutor(4) as pool:
-            self.assertEqual(sum(pool.map(book, range(4, 8))), 1)
+            self.assertEqual(sum(pool.map(book, range(19, 23))), 1)
         with store.db(True) as c:
             c.execute("UPDATE question SET amount=0")
             c.execute(
@@ -171,57 +156,6 @@ class Contract(unittest.TestCase):
             "故障率",
             str(self.client.get("/api/author/stats", headers=headers).json()["rows"]),
         )
-
-    def test_mail_and_existing_identity(self):
-        with (
-            patch.dict(
-                os.environ,
-                SMTP_HOST="mail.test",
-                SMTP_USER="test",
-                SMTP_PASSWORD="test",
-                SMTP_FROM="resume@example.com",
-            ),
-            patch("backend.mail.smtplib.SMTP_SSL") as smtp,
-        ):
-            email = "recruiter@example.com"
-            sent = self.client.post("/api/verify/send", json={"email": email})
-            self.assertEqual(sent.status_code, 200)
-            message = (
-                smtp.return_value.__enter__.return_value.send_message.call_args.args[0]
-            )
-            import re
-
-            code = re.search(r"\b(\d{6})\b", message.get_content()).group(1)
-            self.assertEqual(
-                self.client.post("/api/verify/send", json={"email": email}).status_code,
-                429,
-            )
-            self.assertEqual(
-                self.client.post(
-                    "/api/verify/confirm", json={"email": email, "code": "wrong"}
-                ).status_code,
-                403,
-            )
-            self.assertEqual(
-                self.client.post(
-                    "/api/verify/confirm", json={"email": email, "code": code}
-                ).status_code,
-                200,
-            )
-            self.assertEqual(
-                self.client.post(
-                    "/api/verify/confirm", json={"email": email, "code": code}
-                ).status_code,
-                403,
-            )
-            for _ in range(17):
-                self.ask()
-            other = TestClient(api.app, base_url="https://site.test")
-            other.get("/api/session")
-            for _ in range(5):
-                self.ask(client=other)
-            self.assertEqual(self.confirm(other, email).json()["remaining"], 0)
-            self.assertEqual(self.ask(client=other).status_code, 429)
 
     def test_cost_boundary_and_restart(self):
         with patch.object(store, "HOLD", 10_000_000):

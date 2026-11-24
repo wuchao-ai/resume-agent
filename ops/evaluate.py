@@ -15,8 +15,8 @@ base, dataset, output = sys.argv[1:]
 sid = secrets.token_hex(16)
 with store.db(True) as c:
     c.execute(
-        "INSERT INTO visitor(id,email,is_evaluation) VALUES(%s,%s,true)",
-        (sid, store.digest("evaluation:" + sid)),
+        "INSERT INTO visitor(id,is_evaluation) VALUES(%s,true)",
+        (sid,),
     )
 items = json.loads(Path(dataset).read_text())
 results = []

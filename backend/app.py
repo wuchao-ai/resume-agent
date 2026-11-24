@@ -1,7 +1,6 @@
 import asyncio
 import json
 import os
-import re
 import secrets
 import time
 from contextlib import asynccontextmanager
@@ -13,7 +12,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from typing import Literal
-from . import analytics, job_match, mail, store
+from . import analytics, job_match, store
 from .search import retrieve
 from .store import Refused
 
@@ -83,29 +82,6 @@ def health():
     return {"status": "ok"}
 
 
-class Verification(BaseModel):
-    email: str = Field(max_length=254)
-    code: str = Field(default="", max_length=6)
-
-
-@app.post("/api/verify/{action}")
-def verification(action: str, body: Verification, request: Request):
-    sid = visitor(request)
-    email = body.email.strip()
-    if not re.fullmatch(r"[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+", email):
-        raise Refused("invalid_email", 400)
-    local, domain = email.rsplit("@", 1)
-    email = local + "@" + domain.lower()
-    if action == "send":
-        mail.send_code(email, request.client.host)
-    elif action == "confirm":
-        mail.verify(sid, email, body.code)
-    else:
-        raise Refused("unknown_action", 404)
-    with store.db() as c:
-        return store.balance(c, sid)
-
-
 class Turn(BaseModel):
     role: Literal["user", "assistant"]
     content: str = Field(max_length=4000)
@@ -151,8 +127,8 @@ async def chat(body: Ask, request: Request):
     ids = [c["id"] for c in cards]
     api_key = os.getenv("OPENAI_API_KEY", "")
     with store.db() as c:
-        n, verified = store.used(c, sid)
-    if not api_key and n < (20 if verified else 5):
+        n = store.used(c, sid)
+    if not api_key and n < 20:
         raise Refused("model_unavailable", 503)
     jd = body.mode == "jd"
     prior = store.reserve(

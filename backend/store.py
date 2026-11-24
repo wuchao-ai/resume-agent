@@ -40,35 +40,24 @@ def db(write=False):
 def initialize():
     with db(True) as c:
         c.execute("""
-        CREATE TABLE IF NOT EXISTS visitor(id TEXT PRIMARY KEY, email TEXT);
+        CREATE TABLE IF NOT EXISTS visitor(id TEXT PRIMARY KEY);
         CREATE TABLE IF NOT EXISTS question(id TEXT PRIMARY KEY, visitor TEXT NOT NULL REFERENCES visitor(id), at BIGINT,
         month TEXT, original TEXT, lang TEXT, projects TEXT, category TEXT, sources TEXT,
         state TEXT, charged INTEGER, amount BIGINT);
         CREATE INDEX IF NOT EXISTS question_month ON question(month);
         CREATE INDEX IF NOT EXISTS question_owner ON question(visitor);
-        CREATE TABLE IF NOT EXISTS otp(subject TEXT PRIMARY KEY, code TEXT, expires BIGINT, tries INTEGER);
-        CREATE TABLE IF NOT EXISTS deliveries(subject TEXT, ip TEXT, at BIGINT);
         """)
 
 
 def used(c, visitor):
-    row = c.execute("SELECT email FROM visitor WHERE id=%s", (visitor,)).fetchone()
-    email = row["email"] if row else None
-    count = c.execute(
-        """SELECT coalesce(sum(q.charged),0) AS used FROM question q JOIN visitor v ON v.id=q.visitor
-                      WHERE v.id=%s OR v.email=%s""",
-        (visitor, email),
+    return c.execute(
+        "SELECT coalesce(sum(charged),0) AS used FROM question WHERE visitor=%s",
+        (visitor,),
     ).fetchone()["used"]
-    return count, bool(email)
 
 
 def balance(c, visitor):
-    n, verified = used(c, visitor)
-    return dict(
-        remaining=max(0, 20 - n),
-        verified=verified,
-        trial=max(0, 5 - n) if not verified else 0,
-    )
+    return {"remaining": max(0, 20 - used(c, visitor))}
 
 
 def reserve(visitor, rid, text, lang, projects, category, sources):
@@ -83,12 +72,8 @@ def reserve(visitor, rid, text, lang, projects, category, sources):
             if row["visitor"] != visitor:
                 raise Refused("request_conflict")
             return row["state"]
-        n, verified = used(c, visitor)
-        if n >= (20 if verified else 5):
-            raise Refused(
-                "quota_exhausted" if verified else "verify_email",
-                429 if verified else 403,
-            )
+        if used(c, visitor) >= 20:
+            raise Refused("quota_exhausted", 429)
         month = c.execute(
             "SELECT to_char(now() AT TIME ZONE 'UTC','YYYY-MM') AS month"
         ).fetchone()["month"]
