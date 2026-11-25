@@ -8,6 +8,17 @@
 
 [云端截图与测试结果](docs/云端验收.md)
 
+## 在 Mac 上启动或关闭 SSH 隧道
+
+腾讯云上的 AI 问答通过维护用 Mac 调用 GPT。当前维护账户登录 macOS 后会自动启动中继和隧道。需要手动启停时，可以在访达中双击下表中的脚本，也可以在项目根目录运行对应命令。
+
+| 操作 | 脚本 | 终端命令 |
+| --- | --- | --- |
+| 开启 AI 问答 | [启动脚本](ops/start-mac-tunnel.command) | `./ops/start-mac-tunnel.command` |
+| 关闭 AI 问答通道 | [关闭脚本](ops/stop-mac-tunnel.command) | `./ops/stop-mac-tunnel.command` |
+
+启动脚本会同时启动本地模型中继和 SSH 反向隧道。关闭后，进行中的问答可能中断，访客仍可打开腾讯云上的简历页面。首次配置或更换 Mac 时，参见 [SSH 反向隧道使用与复用](docs/SSH反向隧道使用与复用.md)。
+
 ## 已部署功能
 
 | 部分 | 实现 |

@@ -9,7 +9,7 @@
 | 准备让访客提问 | 确认本机代理已开启，双击 [start-mac-tunnel.command](../ops/start-mac-tunnel.command) | 加载中继和 SSH 隧道。Mac 需保持联网、唤醒 |
 | 用完 | 双击 [stop-mac-tunnel.command](../ops/stop-mac-tunnel.command) | 卸载两个进程，正在生成的回答可能中断。简历网页仍可访问 |
 | 连接卡住 | 先关闭，再启动 | 建立新的 SSH 连接 |
-| Mac 重启并重新登录 | 需要使用时再点启动 | 两个服务默认关闭 |
+| Mac 重启并重新登录 | 当前维护账户自动启动 | launchd 加载两个服务，本机代理就绪后即可转发 |
 
 从项目根目录执行 `./ops/start-mac-tunnel.command` 或 `./ops/stop-mac-tunnel.command` 效果相同。关闭启动脚本的终端窗口后，已加载的服务仍由 macOS 的 launchd 管理。
 
@@ -87,7 +87,17 @@ PYCONFIG
 chmod +x ops/start-mac-tunnel.command ops/stop-mac-tunnel.command
 ```
 
-生成器使用 Python 3.9 或以上版本，并将当前解释器的绝对路径写入配置，建议使用长期保留的 Python 安装。它仅创建新 plist。配置放在 `~/.config/resume-agent/`，勿放进登录自动加载的 `~/Library/LaunchAgents/`。`RunAtLoad` 和 `KeepAlive` 使服务在手动加载后启动、意外断开后重试；关闭脚本会将服务卸载，停止重试。
+生成器使用 Python 3.9 或以上版本，并将当前解释器的绝对路径写入配置，建议使用长期保留的 Python 安装。它仅创建新 plist。配置放在 `~/.config/resume-agent/`，当前维护 Mac 已在 `~/Library/LaunchAgents/` 为两个 plist 建立同名符号链接，登录后由 launchd 自动加载。换机时可在生成配置后运行以下命令注册自启。
+
+```bash
+mkdir -p "$HOME/Library/LaunchAgents"
+for label in local.resume-agent.model-relay local.resume-agent.model-tunnel; do
+  ln -s "$HOME/.config/resume-agent/$label.plist" "$HOME/Library/LaunchAgents/$label.plist"
+done
+./ops/start-mac-tunnel.command
+```
+
+移除上述两个符号链接即可取消下次登录自启。`RunAtLoad` 和 `KeepAlive` 使服务在手动加载后启动、意外断开后重试；关闭脚本会将服务卸载，停止重试。
 
 ### 3. 让云端应用使用隧道
 
