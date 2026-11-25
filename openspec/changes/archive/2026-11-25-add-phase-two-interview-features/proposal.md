@@ -13,4 +13,4 @@
 ### Modified Capabilities
 
 ## Impact
-复用首版 React 页面、Python API、公开资料索引、作者身份、问题明细与预算账本。详见[一期计划](../plan-resume-assistant/proposal.md)。
+复用首版 React 页面、Python API、公开资料索引、作者身份、问题明细与预算账本。详见[一期计划](../2026-11-25-plan-resume-assistant/proposal.md)。
