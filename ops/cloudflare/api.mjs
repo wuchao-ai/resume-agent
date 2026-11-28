@@ -5,7 +5,14 @@ import { author } from "./author.mjs";
 
 export default {
   async fetch(request, env, ctx) {
-    const path = new URL(request.url).pathname;
+    const url = new URL(request.url);
+    if (url.pathname === "/" || url.pathname === "/resume") {
+      url.pathname = "/resume/";
+      return Response.redirect(url.toString(), 308);
+    }
+    const path = url.pathname.startsWith("/resume/api/")
+      ? url.pathname.slice("/resume".length)
+      : url.pathname;
     if (!path.startsWith("/api/")) return env.ASSETS.fetch(request);
     if (path === "/api/health") {
       const row = await env.DB.prepare(
@@ -94,7 +101,7 @@ export default {
       return new Response(null, {
         status: 303,
         headers: {
-          Location: "/",
+          Location: "/resume/",
           "Set-Cookie": await sessionCookie(match[1], env.RESUME_SECRET),
           "Cache-Control": "no-store",
         },

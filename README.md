@@ -8,7 +8,7 @@
 
 ## 当前进度
 
-已上线[Cloudflare 简历助手](https://resume-agent.wuchao441.workers.dev/)。作者可以在[提问统计](https://resume-agent.wuchao441.workers.dev/#author)查看长期保留的访客原问、分类和知识缺口。作者令牌另存在维护 Mac 的仓库忽略目录 `.local/author-token`，请仅在作者页面使用。
+已上线[Cloudflare 简历助手](https://resume-agent.wuchao441.workers.dev/resume/)。作者可以在[提问统计](https://resume-agent.wuchao441.workers.dev/resume/#author)查看长期保留的访客原问、分类和知识缺口。作者令牌另存在维护 Mac 的仓库忽略目录 `.local/author-token`，请仅在作者页面使用。
 
 [云端截图与测试结果](docs/云端验收.md)
 

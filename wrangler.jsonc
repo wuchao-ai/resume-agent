@@ -4,12 +4,12 @@
   "compatibility_date": "2026-11-01",
   "workers_dev": true,
   "build": {
-    "command": "npm --prefix frontend ci --include=dev && npm --prefix frontend run build",
+    "command": "npm --prefix frontend ci --include=dev && npm --prefix frontend run build -- --outDir ../.wrangler/site/resume --emptyOutDir",
   },
   "assets": {
-    "directory": "./frontend/dist",
+    "directory": "./.wrangler/site",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*"],
+    "run_worker_first": ["/", "/resume", "/resume/api/*", "/api/*"],
   },
   "d1_databases": [
     {
