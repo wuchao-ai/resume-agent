@@ -1,0 +1,3 @@
+CREATE TABLE cutover(id INTEGER PRIMARY KEY CHECK(id=1), active INTEGER NOT NULL CHECK(active IN (0,1)));
+INSERT INTO cutover VALUES(1,0);
+CREATE TABLE redeemed_transfer(nonce TEXT PRIMARY KEY, expires INTEGER NOT NULL);
