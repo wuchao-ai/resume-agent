@@ -13,7 +13,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from typing import Literal
-from . import analytics, job_match, store
+from . import analytics, budget, job_match, store
 from .search import retrieve
 from .interviews import lookup, supported
 from .evidence import EvidenceTail
@@ -192,6 +192,12 @@ async def chat(body: Ask, request: Request):
         + [{"role": "user", "content": body.text}]
     )
 
+    try:
+        await budget.reserve(rid)
+    except Refused:
+        store.finish(rid, "error", False, known_free=True)
+        raise
+
     async def stream():
         started = time.monotonic()
         first_ms = None
@@ -259,6 +265,7 @@ async def chat(body: Ask, request: Request):
         except (httpx.HTTPError, RuntimeError, ValueError):
             terminal = "error" if not visible else "truncated"
         finally:
+            await budget.settle(rid, usage, known_free)
             if not jd:
                 cited = tail.sources()
                 if not cited and visible and (entry or len(cards) == 1):

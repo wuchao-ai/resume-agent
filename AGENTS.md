@@ -4,7 +4,7 @@
 
 ## 开发约定
 
-- 使用中文沟通和编写项目文档。前端优先使用 React 和 TypeScript，生产服务端使用 Cloudflare Workers 和 D1，历史服务使用 Python 和 FastAPI。
+- 使用中文沟通和编写项目文档。前端优先使用 React 和 TypeScript，腾讯云生产服务使用 Python、FastAPI 和 PostgreSQL，Cloudflare 生产服务使用 Workers 和 D1。
 - 将应用需要的公开资料、配置示例和构建说明放在仓库内。运行时应能脱离父工程，避免引用本机绝对路径。
 - 模型密钥从服务端环境变量读取。访客额度在服务端校验和扣减，前端负责显示余额。所有付费 GPT 请求必须先在同一持久账本原子预留费用，项目合计每个 UTC 自然月最多 20 美元。
 - 修改问答链路时，用真实面试问题验证连续追问、项目切换和缺少资料时的回答。修改额度逻辑时检查并发请求和服务重启后的余额。
@@ -26,4 +26,4 @@
 ## 工具与部署
 
 - 实施 OpenSpec 任务时检查所需工具并安装缺失依赖。前端用 npm 锁文件，后端用 uv 管理 Python 3.12 和项目虚拟环境。
-- 简历助手部署到 Cloudflare Workers Free。执行步骤和公网验收见[Cloudflare 部署说明](docs/Cloudflare部署.md)。
+- 腾讯云 CVM 和 Cloudflare Workers Free 独立部署，各自提供页面、API 和存储。按目标平台发布并从该平台的公网入口验收。见[腾讯云部署说明](docs/腾讯云部署.md)和[Cloudflare 部署说明](docs/Cloudflare部署.md)。

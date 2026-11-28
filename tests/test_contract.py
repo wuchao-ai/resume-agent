@@ -38,6 +38,10 @@ class Contract(unittest.TestCase):
         with store.db(True) as c:
             c.execute("TRUNCATE review,question,visitor")
         self.client.get("/api/session")
+        for method in ("reserve", "settle"):
+            stub = patch.object(api.budget, method)
+            stub.start()
+            self.addCleanup(stub.stop)
         self.calls = []
         self.mode = "success"
         actual = httpx.AsyncClient

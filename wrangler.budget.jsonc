@@ -1,0 +1,12 @@
+{
+  "name": "resume-agent-budget",
+  "main": "ops/cloudflare/budget.mjs",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "resume-agent-ledger",
+    "database_id": "ecb4497f-0123-4b40-afaa-3b142de19405",
+    "migrations_dir": "ops/cloudflare/migrations"
+  }]
+}

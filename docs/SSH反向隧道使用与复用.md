@@ -47,7 +47,7 @@ ssh-keygen -t ed25519 -f "$HOME/.config/resume-agent/tunnel-key" -C "resume-agen
 
 将 `tunnel-key.pub` 公钥交给云端管理员，安装到专用转发账号的 `~/.ssh/authorized_keys`。私钥留在 Mac。后台脚本使用批处理模式，密钥认证须能在没有终端提示的情况下完成。云端 SSH 服务需允许该账号做远程 TCP 转发，监听地址保持回环。可在公钥行前加上 `restrict,port-forwarding,permitlisten="127.0.0.1:14973"`，并在账号层限制为仅远程转发、禁用交互会话。首次连接时，应通过可信渠道核对云端 SSH 主机指纹并保存至 Mac 用户的 known_hosts。
 
-确认 Mac 代理软件提供的 **HTTP 代理端口**。它与 SSH 端口、14972、14973 分别承担不同职责。项目使用的中继只允许 CONNECT 到 `api.openai.com:443`；如需接入其他服务，要明确修改中继里的目标校验和上游 CONNECT 地址。
+确认 Mac 代理软件提供的 **HTTP 代理端口**。它与 SSH 端口、14972、14973 分别承担不同职责。项目使用的中继允许 CONNECT 到 `api.openai.com:443` 和 `resume-agent-budget.wuchao441.workers.dev:443`；如需接入其他服务，要明确修改中继里的目标校验和上游 CONNECT 地址。
 
 ### 2. 在 Mac 上生成两个 launchd 配置
 
@@ -158,57 +158,4 @@ done
 
 ### mac-model-relay.py
 
-```python
-"""Relay TLS CONNECT only for the official model endpoint through the local proxy."""
-
-import asyncio, json, os, pathlib, urllib.parse
-
-url = urllib.parse.urlsplit(os.environ["RESUME_MAC_PROXY"])
-assert (
-    url.hostname in ("127.0.0.1", "localhost")
-    and url.scheme == "http"
-    and not url.username
-)
-
-
-async def handle(reader, writer):
-    upstream = None
-    try:
-        hdr = await asyncio.wait_for(reader.readuntil(b"\r\n\r\n"), 5)
-        if hdr.split(b"\r\n")[0] not in (
-            b"CONNECT api.openai.com:443 HTTP/1.1",
-            b"CONNECT api.openai.com:443 HTTP/1.0",
-        ):
-            return
-        remote, upstream = await asyncio.open_connection(url.hostname, url.port)
-        upstream.write(
-            b"CONNECT api.openai.com:443 HTTP/1.1\r\nHost: api.openai.com:443\r\n\r\n"
-        )
-        await upstream.drain()
-
-        async def copy(src, dest):
-            while chunk := await src.read(65536):
-                dest.write(chunk)
-                await dest.drain()
-            if dest.can_write_eof():
-                dest.write_eof()
-
-        await asyncio.wait_for(
-            asyncio.gather(copy(remote, writer), copy(reader, upstream)), 180
-        )
-    except (OSError, asyncio.IncompleteReadError, TimeoutError):
-        pass
-    finally:
-        if upstream:
-            upstream.close()
-        writer.close()
-
-
-async def main():
-    server = await asyncio.start_server(handle, "127.0.0.1", 14972)
-    async with server:
-        await server.serve_forever()
-
-
-asyncio.run(main())
-```
+完整实现见[中继脚本](../ops/mac-model-relay.py)。更新后将脚本安装到 plist 指定位置并重启中继。

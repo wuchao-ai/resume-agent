@@ -30,6 +30,10 @@ if marker not in s:
     p.write_text(s.replace(match,match+'\n '+marker))
 PY
 nginx -t
+# 迁移服务使用同一个监听端口，恢复独立站时先释放端口。
+if systemctl cat resume-agent-handoff.service >/dev/null 2>&1; then
+    systemctl disable --now resume-agent-handoff.service
+fi
 ln -sfn "$release" /opt/resume-agent/next
 mv -Tf /opt/resume-agent/next /opt/resume-agent/current
 systemctl daemon-reload

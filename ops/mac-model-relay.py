@@ -1,6 +1,6 @@
-"""Relay TLS CONNECT only for the official model endpoint through the local proxy."""
+"""Relay TLS CONNECT for the model and project budget endpoints through the local proxy."""
 
-import asyncio, json, os, pathlib, urllib.parse
+import asyncio, os, urllib.parse
 
 url = urllib.parse.urlsplit(os.environ["RESUME_MAC_PROXY"])
 assert (
@@ -14,15 +14,12 @@ async def handle(reader, writer):
     upstream = None
     try:
         hdr = await asyncio.wait_for(reader.readuntil(b"\r\n\r\n"), 5)
-        if hdr.split(b"\r\n")[0] not in (
-            b"CONNECT api.openai.com:443 HTTP/1.1",
-            b"CONNECT api.openai.com:443 HTTP/1.0",
-        ):
+        line = hdr.split(b"\r\n", 1)[0].split()
+        hosts = {b"api.openai.com:443", b"resume-agent-budget.wuchao441.workers.dev:443"}
+        if len(line) != 3 or line[0] != b"CONNECT" or line[1] not in hosts or line[2] not in (b"HTTP/1.0", b"HTTP/1.1"):
             return
         remote, upstream = await asyncio.open_connection(url.hostname, url.port)
-        upstream.write(
-            b"CONNECT api.openai.com:443 HTTP/1.1\r\nHost: api.openai.com:443\r\n\r\n"
-        )
+        upstream.write(b"CONNECT " + line[1] + b" HTTP/1.1\r\nHost: " + line[1] + b"\r\n\r\n")
         await upstream.drain()
 
         async def copy(src, dest):
