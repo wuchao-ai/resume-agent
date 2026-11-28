@@ -1,0 +1,10 @@
+[
+ ["谁来接替已经掉线的执行进程把剩余步骤跑完？","quality-execution"],
+ ["How do you know a stream finished normally instead of the socket simply closing?","quality-gateway"],
+ ["各家承保方回包长得不一样，页面怎么读？","insurance-api"],
+ ["Can edits to a form designer survive a browser refresh?","low-code-save"],
+ ["如果供应商最终没告诉你消费了多少，还能马上把钱退回来吗？","quality-budget"],
+ ["Was the desktop application's server component running on the user's machine?","yansu-go"],
+ ["看货车昨天的位置变化要用哪个模块？","logistics-tms"],
+ ["发票和总账所属的那个系统里，他接触过哪些服务？","erp-java"]
+]

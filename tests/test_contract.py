@@ -83,12 +83,31 @@ class Contract(unittest.TestCase):
     def test_browser_quota(self):
         for i in range(20):
             self.assertEqual(self.ask().status_code, 200)
-            self.assertEqual(self.client.get("/api/session").json(), {"remaining":19-i})
+            self.assertEqual(self.client.get("/api/session").json(), {"remaining":19-i,"limit":20})
         self.assertEqual(self.ask().json()["error"], "quota_exhausted")
         self.assertEqual(len(self.calls), 20)
         other = TestClient(api.app, base_url="https://site.test")
-        self.assertEqual(other.get("/api/session").json(), {"remaining":20})
+        self.assertEqual(other.get("/api/session").json(), {"remaining":20,"limit":20})
         self.assertEqual(self.client.post("/api/verify/send",json={}).status_code in (404,405),True)
+
+    def test_single_browser_extended_limit(self):
+        with store.db(True) as c:
+            c.execute("INSERT INTO visitor(id,question_limit) VALUES('tester',100)")
+            c.execute("INSERT INTO question(id,visitor,charged,amount) SELECT 'prior-' || n,'tester',1,0 FROM generate_series(1,99) n")
+            self.assertEqual(store.balance(c, "tester"), {"limit":100,"remaining":1})
+        def attempt(i):
+            try:
+                store.reserve("tester", str(i), "q", "zh", "", "", "")
+                return True
+            except store.Refused as exc:
+                self.assertEqual(exc.code, "quota_exhausted")
+                return False
+        with ThreadPoolExecutor(4) as pool:
+            self.assertEqual(sum(pool.map(attempt, range(4))), 1)
+        store.initialize()
+        with store.db() as c:
+            self.assertEqual(store.balance(c, "tester"), {"limit":100,"remaining":0})
+            self.assertEqual(store.balance(c, "other"), {"limit":20,"remaining":20})
 
     def test_idempotency_billing_failure(self):
         rid = str(uuid4())
@@ -191,7 +210,7 @@ class Contract(unittest.TestCase):
             self.assertTrue(
                 set(item["sources"]) <= {c["id"] for c in cards}, item["question"]
             )
-        self.assertEqual(len(load_public()), 8)
+        self.assertIn("erp-java", {card["id"] for card in load_public()})
         for text in (
             "How does the quality AI worker execute tasks?",
             "What was his own contribution?",

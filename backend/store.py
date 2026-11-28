@@ -41,9 +41,11 @@ def initialize():
     with db(True) as c:
         c.execute("""
         CREATE TABLE IF NOT EXISTS visitor(id TEXT PRIMARY KEY);
+        ALTER TABLE visitor ADD COLUMN IF NOT EXISTS question_limit INTEGER NOT NULL DEFAULT 20 CHECK (question_limit IN (20,100));
         CREATE TABLE IF NOT EXISTS question(id TEXT PRIMARY KEY, visitor TEXT NOT NULL REFERENCES visitor(id), at BIGINT,
         month TEXT, original TEXT, lang TEXT, projects TEXT, category TEXT, sources TEXT,
         state TEXT, charged INTEGER, amount BIGINT);
+        ALTER TABLE question ADD COLUMN IF NOT EXISTS candidate_sources TEXT;
         CREATE INDEX IF NOT EXISTS question_month ON question(month);
         CREATE INDEX IF NOT EXISTS question_owner ON question(visitor);
         """)
@@ -57,7 +59,9 @@ def used(c, visitor):
 
 
 def balance(c, visitor):
-    return {"remaining": max(0, 20 - used(c, visitor))}
+    row = c.execute("SELECT question_limit FROM visitor WHERE id=%s", (visitor,)).fetchone()
+    limit = row["question_limit"] if row else 20
+    return {"limit": limit, "remaining": max(0, limit - used(c, visitor))}
 
 
 def reserve(visitor, rid, text, lang, projects, category, sources):
@@ -72,7 +76,7 @@ def reserve(visitor, rid, text, lang, projects, category, sources):
             if row["visitor"] != visitor:
                 raise Refused("request_conflict")
             return row["state"]
-        if used(c, visitor) >= 20:
+        if balance(c, visitor)["remaining"] == 0:
             raise Refused("quota_exhausted", 429)
         month = c.execute(
             "SELECT to_char(now() AT TIME ZONE 'UTC','YYYY-MM') AS month"
@@ -84,7 +88,7 @@ def reserve(visitor, rid, text, lang, projects, category, sources):
         if total + HOLD > CAP:
             raise Refused("monthly_budget", 429)
         c.execute(
-            "INSERT INTO question(id,visitor,at,month,original,lang,projects,category,sources,state,charged,amount) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
+            "INSERT INTO question(id,visitor,at,month,original,lang,projects,category,sources,candidate_sources,state,charged,amount) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
             (
                 rid,
                 visitor,
@@ -95,6 +99,7 @@ def reserve(visitor, rid, text, lang, projects, category, sources):
                 projects,
                 category,
                 sources,
+                sources,
                 "pending",
                 1,
                 HOLD,
@@ -104,7 +109,7 @@ def reserve(visitor, rid, text, lang, projects, category, sources):
 
 
 def finish(
-    rid, state, visible, usage=None, known_free=False, first_ms=None, total_ms=None
+    rid, state, visible, usage=None, known_free=False, first_ms=None, total_ms=None, *, cited_sources=None, answered_projects=None
 ):
     amount = 0 if known_free else HOLD
     if usage:
@@ -120,7 +125,7 @@ def finish(
             )
     with db(True) as c:
         c.execute(
-            "UPDATE question SET state=%s,charged=%s,amount=%s,first_ms=%s,total_ms=%s,input_tokens=%s,output_tokens=%s WHERE id=%s AND state='pending'",
+            "UPDATE question SET state=%s,charged=%s,amount=%s,first_ms=%s,total_ms=%s,input_tokens=%s,output_tokens=%s,sources=coalesce(%s,sources),projects=coalesce(%s,projects) WHERE id=%s AND state='pending'",
             (
                 state,
                 int(visible or state == "unknown"),
@@ -129,6 +134,6 @@ def finish(
                 total_ms,
                 (usage or {}).get("prompt_tokens"),
                 (usage or {}).get("completion_tokens"),
-                rid,
+                cited_sources, answered_projects, rid,
             ),
         )

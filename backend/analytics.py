@@ -17,8 +17,10 @@ def migrate():
                     verdict TEXT NOT NULL, note TEXT NOT NULL)""")
 
 
-def knowledge_version(cards):
+def knowledge_version(cards, entry=None):
     facts = "\n".join(c["id"] + " " + c["body"] for c in cards)
+    if entry:
+        facts += "\n" + entry["id"] + " " + entry["answer"]
     return hashlib.sha256(facts.encode()).hexdigest()[:12]
 
 

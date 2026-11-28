@@ -1,0 +1,9 @@
+[
+  {"question":"copy-mining-app 同一个小时的奖励又跑了一次，怎么看能不能重试、失败能撤回哪些写入？","project":"mining","source":"mining-rewards","followup":"这里同一轮又执行了一次，要对哪些记录？"},
+  {"question":"这里被邀请人通过认证后，推荐人的两栏余额怎么对？明细标记改了但钱没转怎么办？","project":"mining","source":"mining-wallet","followup":"这里认证后待认证金额和可领金额怎么变？"},
+  {"question":"换到北汽反索赔，一张 10.01 元的账单两家各承担 50%，能演算每一行的金额吗？","project":"bqms","source":"bqms-claims","followup":"这里的账单分给多家责任单位，尾差怎么核对？"},
+  {"question":"这里的 NPS 案例号已经生成，第一条待办找谁？怎么从案例查到具体任务？","project":"bqms","source":"bqms-nps","followup":"这里案例已发起，谁办第一步，怎么查待办？"},
+  {"question":"换到嘉诚，AI 改页断线重连，怎样判断改动已经上画布还是已经保存？两个版本号各管什么？","project":"low-code","source":"jc-ai-execution","followup":"这里重连后画布修订和执行版本分别对哪一步？"},
+  {"question":"这个项目返回发布受理后，怎样知道构建真的完成了？失败时看哪条状态？","project":"low-code","source":"jc-generator","followup":"这里发布被受理后，去哪里核对流水线结果？"},
+  {"question":"这个项目线上过去一个月实际构建成功率是多少？","project":"low-code","source":null}
+]

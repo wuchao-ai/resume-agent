@@ -1,22 +1,14 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
+import Markdown from "react-markdown";
+import { answerPlugins } from "./answerMarkdown";
 import "./style.css";
-import { Demo, Admin } from "./Extra";
+import { Profile } from "./Profile";
+import { Admin } from "./Extra";
 
-const questions = [
-  [
-    "介绍一下核心工作经历和代表项目？",
-    "质量 AI 平台的任务是怎么执行的？",
-    "最擅长的技术栈是什么？",
-    "低代码平台如何校验模型生成的配置？",
-  ],
-  [
-    "What are his main projects?",
-    "How does the quality AI worker execute tasks?",
-    "What are his core technical skills?",
-    "How does the low-code platform validate generated pages?",
-  ],
-];
+import { interviewPrompts } from "./interviewPrompts";
+
+const batchSize = 4;
 const follow = [
   ["这里面他本人负责哪部分？", "能再讲讲技术取舍吗？", "有哪些可核实的成果？"],
   [
@@ -29,9 +21,8 @@ type Msg = {
   role: "user" | "assistant";
   content: string;
   sources?: string[];
-  projects?: string[];
 };
-type Balance = { remaining: number };
+type Balance = { remaining: number; limit: number };
 const url = (path: string) => new URL("api/" + path, document.baseURI).href;
 function App() {
   const [en, language] = useState(false),
@@ -41,8 +32,9 @@ function App() {
     [err, error] = useState("");
   const [balance, setBalance] = useState<Balance | null>(null);
   const [jd, setJD] = useState(false);
-  const list = useRef<HTMLDivElement>(null),
-    flight = useRef(false),
+  const [promptStart, setPromptStart] = useState(0);
+  const prompts = interviewPrompts.slice(promptStart, promptStart + batchSize);
+  const flight = useRef(false),
     box = useRef<HTMLTextAreaElement>(null);
   const t = (cn: string, eng: string) => (en ? eng : cn);
   const refresh = () =>
@@ -55,17 +47,25 @@ function App() {
   useEffect(() => {
     refresh().catch(() => error("服务连接失败 / Connection failed"));
   }, []);
-  useEffect(() => {
-    if (list.current && msgs.length)
-      list.current.scrollTop = list.current.scrollHeight;
-  }, [msgs]);
+  useLayoutEffect(() => {
+    const field = box.current;
+    if (!field) return;
+    function fitInput() {
+      if (!field) return;
+      field.style.height = "auto";
+      field.style.height = field.scrollHeight + "px";
+    }
+    fitInput();
+    window.addEventListener("resize", fitInput);
+    return () => window.removeEventListener("resize", fitInput);
+  }, [input, en, jd]);
   function why(reason: string) {
     return (
       (
         {
           quota_exhausted: t(
-            "20 次提问已用完。",
-            "All 20 questions have been used.",
+            "当前访客的提问次数已用完。",
+            "You have used all your questions.",
           ),
           monthly_budget: t(
             "本月 GPT 预算已用完。",
@@ -156,7 +156,6 @@ function App() {
                   role: "assistant",
                   content: reply,
                   sources: e.sources,
-                  projects: e.projects,
                 },
               ]);
             if (e.type === "done" && jd) setJD(false);
@@ -174,28 +173,17 @@ function App() {
       flight.current = false;
       loading(false);
       refresh().catch(() => {});
-      box.current?.focus();
     }
   }
-  const start = t(
-    "你好，我是吴超的 AI 简历助手。我可以根据公开的项目资料，介绍他的经历和技术选择。",
-    "Hi, I’m Wu Chao’s résumé assistant. I can walk you through his experience and engineering decisions using his public project notes.",
-  );
   return (
     <main>
       <div className="wrap">
         <header className="top">
-          <b className="brand">吴</b>
+          <b className="brand" aria-hidden="true">W</b>
           <div>
             <strong>
               {t("吴超 · 交互式简历", "Wu Chao · Interactive résumé")}
             </strong>
-            <small>
-              {t(
-                "AI 简历助手，回答基于个人知识库",
-                "AI assistant grounded in project notes",
-              )}
-            </small>
           </div>
           <div className="tools">
             <label>
@@ -214,132 +202,36 @@ function App() {
           </div>
         </header>
         <div className="layout">
-          <aside>
-            <div className="intro">
-              <div className="spread">
-                <b className="avatar">吴</b>
-                <label>
-                  <i />
-                  {t("寻找前端 + AI 应用机会", "Open to frontend + AI roles")}
-                </label>
-              </div>
-              <h1>{t("吴超", "Wu Chao")}</h1>
-              <strong className="role">
-                {t(
-                  "前端工程师 · AI 应用开发",
-                  "Frontend Engineer · AI Applications",
-                )}
-              </strong>
-              <small>
-                ⌖　
-                {t(
-                  "全栈工程与智能应用",
-                  "Full-stack & intelligent applications",
-                )}
-              </small>
-            </div>
-            <div className="bio">
-              <p>
-                {t(
-                  "14 年研发经验，专注前端工程化、低代码与 AI 应用落地。参与过物流数字化与保险 SaaS 建设，负责质量 AI 平台的架构、Python 任务执行、GPT 接入及预算控制。",
-                  "14 years in software engineering, spanning frontend systems, low-code applications, logistics and insurance SaaS. Responsible for the quality AI platform architecture, Python workers, GPT integration and spend controls.",
-                )}
-              </p>
-              <div className="metrics">
-                {[
-                  [t("14 年", "14 yrs"), t("研发经验", "Engineering")],
-                  ["200+", t("物流列表页", "Logistics pages")],
-                  ["200+", t("保险校验场景", "Validation cases")],
-                ].map(([v, k]) => (
-                  <div key={k}>
-                    <b>{v}</b>
-                    <small>{k}</small>
-                  </div>
-                ))}
-              </div>
-              <div className="tags">
-                {[
-                  "React / TypeScript",
-                  "Python / FastAPI",
-                  "LLM / Agent",
-                  "JSON Schema",
-                  "Node.js",
-                  t("低代码平台", "Low-code platforms"),
-                  t("质量 AI 平台", "Quality AI platform"),
-                ].map((x) => (
-                  <span key={x}>{x}</span>
-                ))}
-              </div>
-              <a href="mailto:wcc_chao@163.com">✉　wcc_chao@163.com</a>
-              <a href="tel:13671353491">☎　136 7135 3491</a>
-              <p className="tip">
-                ✦　
-                {t(
-                  "可以从右侧的项目问题开始，继续追问技术细节。",
-                  "Start with a project question and follow up on the details.",
-                )}
-              </p>
-            </div>
-          </aside>
-          <section className="chat">
+          <section className="chat" id="resume-chat" tabIndex={-1}>
             <header className="chathead">
-              <b className="avatar mini">
-                W<i />
-              </b>
-              <div>
-                <strong>{t("吴超的简历助手", "Résumé assistant")}</strong>
-                <small>
-                  {t(
-                    "在线 · 只依据公开资料回答",
-                    "Online · Grounded in project notes",
-                  )}
-                </small>
-              </div>
+              <span className="wave" aria-hidden="true">{[12, 23, 32, 20, 10].map(h => <span key={h} style={{height:h}} />)}</span>
+              <h2>{t("问问简历助手", "Ask the résumé assistant")}</h2>
               <label className="quota">
-                {t("剩余", "Left")} {balance?.remaining ?? "—"}/20
+                {t("剩余", "Left")} {balance?.remaining ?? "—"}/{balance?.limit ?? "—"}
               </label>
             </header>
-            <div className="scroll" ref={list}>
-              <div className="row">
-                <b className="badge">W</b>
-                <div className="bubble">
-                  {start}
-                  <br />
-                  <br />
-                  {t(
-                    "想从哪里开始？工作经历、代表项目、技术栈，还是岗位匹配度？",
-                    "Where would you like to start — experience, projects, skills or role fit?",
-                  )}
-                </div>
-              </div>
-              {!msgs.length && (
-                <div className="options">
-                  {questions[Number(en)].map((q) => (
-                    <button
-                      key={q}
-                      onClick={() => ask(q)}
-                      disabled={!balance || busy}
-                    >
-                      {q}
-                      <em>→</em>
-                    </button>
-                  ))}
-                </div>
-              )}
+            <div className="messages">
+              {!msgs.length && <p className="welcome">{t("想了解我的哪段经历？", "What would you like to explore?")}</p>}
               {msgs.map((m, i) => (
                 <div key={i} className={"row " + m.role}>
                   {m.role === "assistant" && <b className="badge">W</b>}
                   <div className="bubble">
-                    {m.content
-                      .split(/(\*\*[^*]+\*\*)/g)
-                      .map((part, i) =>
-                        part.startsWith("**") && part.endsWith("**") ? (
-                          <strong key={i}>{part.slice(2, -2)}</strong>
-                        ) : (
-                          part
-                        ),
-                      )}
-                    {m.projects?.includes("quality-ai") && <Demo en={en} />}{" "}
+                    {m.role === "assistant" ? (
+                      <div className="answer-body">
+                        <Markdown
+                          remarkPlugins={answerPlugins}
+                          skipHtml
+                          components={{
+                            img: ({ alt }) => alt || null,
+                            table: ({ children }) => (
+                              <div className="answer-table"><table>{children}</table></div>
+                            ),
+                          }}
+                        >
+                          {m.content}
+                        </Markdown>
+                      </div>
+                    ) : m.content}
                     {m.sources?.length ? (
                       <small>
                         {t("资料", "Sources")} · {m.sources.join(" / ")}
@@ -356,7 +248,7 @@ function App() {
                   {follow[Number(en)].map((q) => (
                     <button key={q} onClick={() => ask(q)}>
                       {q}
-                      <em>→</em>
+                      <em aria-hidden="true">↗</em>
                     </button>
                   ))}
                 </div>
@@ -368,10 +260,17 @@ function App() {
                   {err}
                 </div>
               )}
+              <div className="question-limit">
+                <span>{t(`当前访客累计可提问 ${balance?.limit ?? "—"} 次`, `This visitor can ask ${balance?.limit ?? "—"} questions in total`)}</span>
+                <strong aria-live="polite">
+                  {t(`剩余 ${balance?.remaining ?? "—"} 次`, `${balance?.remaining ?? "—"} remaining`)}
+                </strong>
+              </div>
               <div className="field">
                 <textarea
                   ref={box}
-                  rows={1}
+                  rows={4}
+                  aria-label={t("输入问题", "Your question")}
                   maxLength={3000}
                   value={input}
                   onChange={(e) => edit(e.target.value)}
@@ -393,33 +292,58 @@ function App() {
                           "Paste a job description",
                         )
                       : t(
-                          "向 AI 助手提问，比如：他的核心竞争力是什么？",
+                          "输入你想了解的问题…",
                           "Ask about a project or technical decision…",
                         )
                   }
                 />
-                <button
+                <div className="field-actions">
+                  <button className="link" aria-pressed={jd} onClick={() => { setJD(!jd); box.current?.focus(); }}>
+                    {jd ? t("退出岗位对照", "Exit role match") : t("岗位要求对照", "Match a job")}
+                  </button>
+                  <button className="send"
                   aria-label={t("发送", "Send")}
                   disabled={!input.trim() || busy || !balance}
                   onClick={() => ask(input)}
                 >
-                  ➤
-                </button>
+                  {t("发送", "Send")} ↑
+                  </button>
+                </div>
               </div>
               <small>
-                <button className="link" onClick={() => setJD(!jd)}>
-                  {jd
-                    ? t("退出岗位对照", "Exit role match")
-                    : t("岗位要求对照", "Match a job")}
-                </button>{" "}
-                ·{" "}
+                <span>
                 {t(
-                  "Enter 发送 · Shift + Enter 换行 · 每位访客可直接提问 20 次",
-                  "Enter to send · Shift + Enter for a new line · 20 questions per browser",
-                )}{" "}
+                  "Enter 发送 · Shift + Enter 换行",
+                  "Enter to send · Shift + Enter for a new line",
+                )}</span>
               </small>
             </div>
+            {!jd && !busy && (
+              <section className="prompt-bank" aria-labelledby="prompt-heading">
+                <header>
+                  <h3 id="prompt-heading">{t("推荐问题", "Suggested questions")}</h3>
+                  <button type="button" className="prompt-refresh"
+                    onClick={() => setPromptStart(start => start + batchSize < interviewPrompts.length ? start + batchSize : 0)}>
+                    <svg key={promptStart} aria-hidden="true" viewBox="0 0 24 24" width="16" height="16"
+                      fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M20 7v5h-5M4 17v-5h5" />
+                      <path d="M5.2 8.1A7.5 7.5 0 0 1 18 6.8l2 2.5M4 14.7l2 2.5a7.5 7.5 0 0 0 12.8-1.3" />
+                    </svg>
+                    {t("换一组", "Next group")}
+                  </button>
+                </header>
+                <div className="options" aria-live="polite" aria-atomic="true">
+                  {prompts.map(pair => (
+                    <button key={pair[0]} onClick={() => ask(pair[Number(en)])} disabled={!balance}>
+                      {pair[Number(en)]}
+                      <em aria-hidden="true">↗</em>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            )}
           </section>
+          <Profile en={en} />
         </div>
         <footer>
           {t(

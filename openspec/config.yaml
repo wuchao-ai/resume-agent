@@ -4,6 +4,7 @@ context: |
   Language: Chinese
   All artifacts must be written in Chinese.
   Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+  调研开源知识库、检索框架、模型或技能时，同类候选优先考虑 GitHub Star 较高且有实际采用证据的项目。列出数据来源和查询日期，分别记录仓库 Star 和可核验的包下载、镜像拉取、依赖项目或公开部署案例。
 
 # Per-artifact rules (optional)
 # Add custom rules for specific artifacts.

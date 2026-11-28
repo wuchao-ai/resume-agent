@@ -1,0 +1,1807 @@
+[
+  {
+    "id": "Q001",
+    "zh": "前端和后端分别交付过什么？",
+    "en": "What has he delivered across the frontend and backend?",
+    "answer": "嘉诚是前后端一起看最清楚的例子：吴超负责 Vue 设计器及 NestJS 配置接口，页面属性编辑后形成配置，服务端接收、验证并通过 TypeORM 持久化。其他后端交付包括用友 Java 财务接口、质量 AI 的 Python 异步执行和 Yansu 的 Go 桌面后端。不同项目的语言对应不同运行职责。",
+    "sources": [
+      "low-code-save",
+      "logistics-tms",
+      "erp-java",
+      "quality-delivery",
+      "quality-execution",
+      "yansu-go"
+    ],
+    "evidenceVersion": "7019c3886789961830fd"
+  },
+  {
+    "id": "Q002",
+    "zh": "质量 AI 平台如何执行任务？",
+    "en": "How does the quality AI platform run a task?",
+    "answer": "Spring Boot 接受任务并写入 PostgreSQL，调用方先拿运行编号。Python Worker 在事务里领取符合条件的记录，设置运行状态、租约和执行代次，再执行并回写结果。任务被接管后，旧 Worker 的代次不能继续用于写回。",
+    "sources": [
+      "quality-architecture",
+      "quality-execution"
+    ],
+    "evidenceVersion": "8a9cd70ba3be8bcae7e5"
+  },
+  {
+    "id": "Q003",
+    "zh": "Java 和 Node.js 分别用在哪些项目？",
+    "en": "Where has he used Java and Node.js?",
+    "answer": "Java 对应用友财务模块的服务接口，也用于狮桥 TMS 和力码接口维护。Node.js 在嘉诚用 NestJS 处理配置读写，在狮桥私域应用处理查询与提交，在力码负责保司接口聚合。这里既有业务接口，也有面向上层应用的数据适配。",
+    "sources": [
+      "erp-java",
+      "logistics-mobile",
+      "low-code-save",
+      "insurance-api"
+    ],
+    "evidenceVersion": "4144ac0118c04e1b898e"
+  },
+  {
+    "id": "Q004",
+    "zh": "低代码平台如何保存页面配置？",
+    "en": "How does the low-code platform save page configurations?",
+    "answer": "设计器提交页面 ID 和 pageData。NestJS 控制器使用 DTO 与校验管道接收更新，PageService 读取配置、处理页面关联并交给数据访问层。重新打开时按 ID 读取页面详情，由 Vue 设计器恢复组件和布局。手工保存和 AI 修改提案另有不同校验。",
+    "sources": [
+      "low-code-save"
+    ],
+    "evidenceVersion": "0690e5a47148cb9ae905"
+  },
+  {
+    "id": "Q005",
+    "zh": "吴超在哪个项目编写了 Go 后端？",
+    "en": "Which project did he write a Go backend for?",
+    "answer": "在 Yansu Desktop，吴超编写本地 Go 后端。React/TypeScript 界面通过 Wails 调用后端，运行事件沿反方向返回界面，会话存入 SQLite。这个项目能证明桌面进程里的 Go 开发；分布式 Go 服务的吞吐量或线上运维需要单独举证。",
+    "sources": [
+      "yansu-go"
+    ],
+    "evidenceVersion": "74eecbdbb75b40271ba5"
+  },
+  {
+    "id": "Q006",
+    "zh": "狮桥调度员怎样查看车辆轨迹？",
+    "en": "How could dispatchers review vehicle routes at Shiqiao?",
+    "answer": "调度员在 TMS 的 React 调度页面用百度地图看车辆位置和历史轨迹。回放需要把同一辆车的定位记录按时间组织起来，地图才能表达移动过程；运输状态则回答这票业务处于哪个环节。吴超开发地图展示与回放，参与 Java 业务接口维护，并核对接口状态和页面展示。私域应用的 NestJS/MySQL 不能作为这条轨迹查询链路的实现依据。",
+    "sources": [
+      "logistics-tms"
+    ],
+    "evidenceVersion": "2d449a7fb63552f43b96"
+  },
+  {
+    "id": "Q007",
+    "zh": "力码投保页面如何处理不同产品的校验规则？",
+    "en": "How did Lima's application forms handle product-specific validation?",
+    "answer": "力码将产品的校验动作封装成可配置的命令，通过 React Context 让投保表单取得当前产品的规则。举例说，同一字段在甲产品必填、乙产品选填，切换产品后需要按乙的规则重新校验已有输入，否则页面会继续展示甲的错误。吴超开发 React 投保界面与动态校验，另参与 Node.js 中间层对接保司。前者判断输入是否符合产品规则，后者转换字段和编码，并把保司实际返回的业务结果交给页面展示。",
+    "sources": [
+      "insurance-validation",
+      "insurance-api"
+    ],
+    "evidenceVersion": "c659f0986aa6f495f1f5"
+  },
+  {
+    "id": "Q008",
+    "zh": "用友 ERP 的 Java 工作涉及哪些业务？",
+    "en": "Which business area did his Java work at Yonyou cover?",
+    "answer": "2012 年 7 月到 2014 年 7 月，吴超在用友承担 ERP 财务模块的 Java 服务接口开发与维护，工作贯穿页面请求、业务处理、数据库访问和问题修复。现有个人记录能定位到财务模块，具体负责哪项核算业务仍待确认。\n\n以财务列表明细与汇总金额不一致为例，可以先把组织、会计期间和单据状态固定下来，确认页面和 Java 接口查的是同一批记录。再逐笔核对接口返回的明细与合计：同一单据重复出现，优先查关联查询是否重复计入；接口合计正确、页面仍有差额，再查展示单位和精度。修复后用原查询条件重放，并用跨期样本验证边界。这是说明接口维护方法的例子。",
+    "sources": [
+      "erp-java"
+    ],
+    "evidenceVersion": "7894777f4145012f8cfb"
+  },
+  {
+    "id": "Q009",
+    "zh": "质量 AI 平台上，吴超本人负责哪些部分？",
+    "en": "Which parts of the quality AI platform did he own?",
+    "answer": "本人确认的职责包括平台架构、Python 执行服务、模型接入和费用控制。任务状态在 PostgreSQL 中流转；模型网关读取流式结果和用量，预算模块先预留再结算。能据此讨论任务可靠性与并发费用约束。",
+    "sources": [
+      "quality-architecture",
+      "quality-execution",
+      "quality-gateway",
+      "quality-budget"
+    ],
+    "evidenceVersion": "c49b7f7bebd2bf8c3b9a"
+  },
+  {
+    "id": "Q010",
+    "zh": "嘉诚设计器为什么用 JSON 描述页面？",
+    "en": "Why represent pages as JSON in the Jiacheng editor?",
+    "answer": "JSON DSL 让页面结构变成可存储、可校验、可重放的数据。编辑器改动组件属性后，服务端保存的是组件、布局和事件配置；预览和源码生成可以读取同一份页面描述，减少两种表示长期不一致的问题。",
+    "sources": [
+      "low-code-save"
+    ],
+    "evidenceVersion": "0690e5a47148cb9ae905"
+  },
+  {
+    "id": "Q011",
+    "zh": "狮桥 TMS 和私域移动应用的后端怎么分工？",
+    "en": "How did backend work differ between Shiqiao's TMS and mobile apps?",
+    "answer": "TMS 是调度业务，吴超开发 React 页面，参与 Java 业务接口维护及状态联调。私域小程序和 App 是另一套入口，他开发部分 NestJS 查询和提交接口，通过 TypeORM 读写 MySQL，并配合状态推送和发布联调。",
+    "sources": [
+      "logistics-tms",
+      "logistics-mobile"
+    ],
+    "evidenceVersion": "55a3a41351894e34661e"
+  },
+  {
+    "id": "Q012",
+    "zh": "Yansu Desktop 如何把执行结果送回界面？",
+    "en": "How does Yansu Desktop send execution results back to the UI?",
+    "answer": "React 经 Wails 向本地 Go 进程提交任务。运行过程中，Go 把文本、工具调用及结果转换成 AgentEvent；界面根据事件更新当前会话，因此可以先显示工具正在处理，随后再展示返回内容。SQLite 保存的是可供下次载入的会话历史。实时通知解决本次运行的可见性，历史记录解决重开窗口后的连续性。吴超确认编写了该产品的 Go 后端。",
+    "sources": [
+      "yansu-go"
+    ],
+    "evidenceVersion": "74eecbdbb75b40271ba5"
+  },
+  {
+    "id": "Q013",
+    "zh": "哪段经历最能体现从页面到数据库的开发能力？",
+    "en": "Which project best illustrates his work from the UI to the database?",
+    "answer": "可以从嘉诚的属性修改讲起：Vue/Pinia 管理编辑态，提交时生成 JSON 页面配置，NestJS 用页面 ID 定位更新对象并校验请求，TypeORM 完成持久化。随后重新按 ID 读取并预览，才能验证这次改动确实保存成功。",
+    "sources": [
+      "low-code-save"
+    ],
+    "evidenceVersion": "0690e5a47148cb9ae905"
+  },
+  {
+    "id": "Q014",
+    "zh": "模型调用前为什么要预留费用？",
+    "en": "Why reserve funds before calling a model?",
+    "answer": "两个并发调用都先读余额、等返回才扣费，就可能同时通过检查。质量 AI 在 SQLite 写事务里计算当月已占金额，按模型上限估算本次费用并写入预留票据，通过后才发起调用。这样在途请求也占预算。",
+    "sources": [
+      "quality-budget"
+    ],
+    "evidenceVersion": "0ec5699ad80a6b6f877d"
+  },
+  {
+    "id": "Q015",
+    "zh": "力码如何把不同保司的字段转换成统一结构？",
+    "en": "How did Lima normalize fields from different insurers?",
+    "answer": "在 Node.js 中间层把投保页面的数据模型转换为各保司接受的字段结构，再将响应映射回统一结构。新增产品时，字段差异集中在接入层处理；前端可以复用投保表单与校验逻辑。吴超参与接口聚合、转换和联调。",
+    "sources": [
+      "insurance-api"
+    ],
+    "evidenceVersion": "73f4cd477dad26e39c9b"
+  },
+  {
+    "id": "Q016",
+    "zh": "狮桥的动态列表解决了哪些重复开发问题？",
+    "en": "What repetitive work did Shiqiao's configurable lists address?",
+    "answer": "后台有大量结构相似的列表。狮桥通过 JSON Schema 描述各页的列和筛选结构，基于 Ant Design 封装动态 Table 与多级联动 Form，用 TypeScript 约束输入、Storybook 展示组件用法。新增一个列表可以复用列渲染和筛选联动。一个典型联调点是上级选项变化时检查下级条件是否仍有效，否则界面看似正常，接口可能一直返回空列表。200+ 指标准化列表页数量。",
+    "sources": [
+      "logistics-lists"
+    ],
+    "evidenceVersion": "a30e2bfcde3df4975b3b"
+  },
+  {
+    "id": "Q017",
+    "zh": "嘉诚的前端设计器使用了哪些技术？",
+    "en": "What technologies powered Jiacheng's visual editor?",
+    "answer": "设计器用 Vue 3、TypeScript 和 Pinia 处理组件树、属性编辑及预览。它与后端的交界是 JSON 页面配置：编辑态可以随操作变化，保存后才成为 NestJS 接口可重新读取的页面版本。",
+    "sources": [
+      "low-code-save"
+    ],
+    "evidenceVersion": "0690e5a47148cb9ae905"
+  },
+  {
+    "id": "Q018",
+    "zh": "质量 AI 的 Python Worker 如何领取任务？",
+    "en": "How does a Python worker claim a quality AI task?",
+    "answer": "Python Worker 在 PostgreSQL 中查找待执行或租约已过期的记录，按可用时间和 ID 排序，以 FOR UPDATE SKIP LOCKED 取一条。同一事务更新 running、递增 attempt 和 epoch，并设置租约；其他 Worker 可跳过被锁住的候选行。",
+    "sources": [
+      "quality-execution"
+    ],
+    "evidenceVersion": "7cf185f6e66b50028354"
+  },
+  {
+    "id": "Q019",
+    "zh": "Yansu 的本地后端和 Web 服务有什么区别？",
+    "en": "How does Yansu's local backend differ from a web service?",
+    "answer": "Yansu 的 Go 后端运行在桌面应用本地进程内，React 通过 Wails 绑定调用，由运行事件接收增量结果。Web 接口通常通过网络处理请求；不能据桌面架构推断这个项目有公网 Go 服务、集群负载均衡或跨节点部署。",
+    "sources": [
+      "yansu-go"
+    ],
+    "evidenceVersion": "74eecbdbb75b40271ba5"
+  },
+  {
+    "id": "Q020",
+    "zh": "用友的接口维护如何与页面端联调？",
+    "en": "How did his ERP interface work connect with frontend integration?",
+    "answer": "用友这段工作同时涉及财务模块的 Java 服务接口、数据库访问和页面联调。联调可以从一条可重复的查询开始：记录页面传入的组织、期间和状态，在服务端逐项比对，再用相同条件核对明细与返回值。若服务返回已经正确而页面金额不同，就转查字段绑定、单位和显示精度；若服务已多算，先定位重复的业务记录。保留这组入参和预期结果，修复后可以原样回归。这里举的是排查方法。",
+    "sources": [
+      "erp-java"
+    ],
+    "evidenceVersion": "7894777f4145012f8cfb"
+  },
+  {
+    "id": "Q021",
+    "zh": "质量 AI 的 React 工作台提交请求后会发生什么？",
+    "en": "What happens after the quality AI workbench submits a request?",
+    "answer": "React 提交试运行，Spring Boot 受理并持久化，返回运行编号；后端 Worker 独立领取执行。前端通过编号查看状态并以事件游标续读进度。浏览器短暂断线和任务执行失败是两件不同的事。",
+    "sources": [
+      "quality-delivery"
+    ],
+    "evidenceVersion": "13b525d91a9f36bd41c7"
+  },
+  {
+    "id": "Q022",
+    "zh": "狮桥的私域应用有哪些查询和提交场景？",
+    "en": "What query and submission flows did Shiqiao's private-network apps support?",
+    "answer": "私域小程序和 App 使用后端接口查询业务数据、提交更新并获取状态。吴超用 NestJS 接收参数、组织业务处理，用 TypeORM 读写 MySQL，并处理异常返回。具体页面名称和字段以已公开材料为限。",
+    "sources": [
+      "logistics-mobile"
+    ],
+    "evidenceVersion": "e7a4c47eef1ecacc621d"
+  },
+  {
+    "id": "Q023",
+    "zh": "低代码平台如何限制模型可使用的组件？",
+    "en": "How does the low-code platform constrain the components a model can use?",
+    "answer": "先向模型提供组件注册表及属性约束，再验证返回的结构化提案。服务端可以据此拒绝不存在的组件或不兼容的属性；通过检查后再把提案编译成页面变更，防止模型输出直接成为不可控的页面操作。",
+    "sources": [
+      "low-code-schema"
+    ],
+    "evidenceVersion": "9cb022f3a352e73ce312"
+  },
+  {
+    "id": "Q024",
+    "zh": "保险项目中的 Java 和 Node.js 分别承担什么工作？",
+    "en": "What roles did Java and Node.js play in the insurance project?",
+    "answer": "Java 业务服务承接业务接口，吴超参与维护和联调。Node.js 中间层更靠近接入侧，把多家保司的字段、响应及调用差异整理成统一数据结构；React 表单消费转换后的结果。",
+    "sources": [
+      "insurance-api",
+      "insurance-validation"
+    ],
+    "evidenceVersion": "647bd33d8e2c4e88068b"
+  },
+  {
+    "id": "Q025",
+    "zh": "吴超在哪些项目做过 React 界面？",
+    "en": "Which React interfaces has he worked on?",
+    "answer": "在狮桥开发 React 调度页面与轨迹回放，在力码开发 React 投保表单与动态校验；质量 AI 工作台提供任务试运行与进度查看。界面对应的后端分别涉及 TMS 状态接口、保司中间层和异步任务 API，不应统一写成同一个 Node 服务。",
+    "sources": [
+      "logistics-tms",
+      "insurance-api",
+      "quality-delivery"
+    ],
+    "evidenceVersion": "da6c5a8687bb8de9b6dd"
+  },
+  {
+    "id": "Q026",
+    "zh": "质量 AI 任务中断后，另一个 Worker 怎么接手？",
+    "en": "How can another worker take over an interrupted quality AI task?",
+    "answer": "Worker 心跳中断后，租约过期的 running 任务重新成为候选。接管时递增代次，恢复前检查已派发步骤及外部调用结果；副作用不确定时进入复核。代次和租约条件共同限制旧 Worker 写回。",
+    "sources": [
+      "quality-execution"
+    ],
+    "evidenceVersion": "7cf185f6e66b50028354"
+  },
+  {
+    "id": "Q027",
+    "zh": "Yansu 为什么需要保存会话记录？",
+    "en": "Why does Yansu persist session history?",
+    "answer": "SQLite 保存的不只是最后一条文本，还包括同一会话的消息和工具结果。再次打开时，HistoryLoader 按会话读取 stream_items；历史已压缩时，用摘要和压缩边界之后的消息构造上下文。这样模型能接着上一次的工具结果继续回答。读取已完成的工具记录和重新触发工具调用是两种操作，恢复历史本身不应重复产生外部动作。",
+    "sources": [
+      "yansu-go"
+    ],
+    "evidenceVersion": "74eecbdbb75b40271ba5"
+  },
+  {
+    "id": "Q028",
+    "zh": "狮桥智运面向哪类企业？",
+    "en": "Who uses Shiqiao's transportation management system?",
+    "answer": "狮桥智运 TMS 面向第三方物流企业，围绕订单、承运资源和车辆调度组织运输过程。产品覆盖面大于个人开发范围；吴超可具体讲调度界面、地图轨迹及 Java 业务接口联调。",
+    "sources": [
+      "logistics-product"
+    ],
+    "evidenceVersion": "cff364fcd88ba7d9a6ee"
+  },
+  {
+    "id": "Q029",
+    "zh": "NestJS 在页面装配和移动应用中分别用来做什么？",
+    "en": "How was NestJS used in page assembly and mobile applications?",
+    "answer": "嘉诚的 NestJS 服务接收设计器的页面配置，以页面 ID 保存和读取；狮桥私域的 NestJS 服务面向小程序和 App，处理查询、提交与业务状态，经 TypeORM 访问 MySQL。两者框架相同，但数据对象和调用方不同。",
+    "sources": [
+      "low-code-save",
+      "logistics-mobile"
+    ],
+    "evidenceVersion": "abba8d302837544a371e"
+  },
+  {
+    "id": "Q030",
+    "zh": "质量 AI 的 PostgreSQL 保存什么数据？",
+    "en": "What does PostgreSQL store in the quality AI platform?",
+    "answer": "PostgreSQL 保存任务记录、运行状态及执行过程所需的租约、代次、步骤或事件。API 把运行编号交给调用方，Worker 用数据库状态领取、续租和完成任务。付费模型预留在单独账本中核算。",
+    "sources": [
+      "quality-architecture",
+      "quality-execution"
+    ],
+    "evidenceVersion": "8a9cd70ba3be8bcae7e5"
+  },
+  {
+    "id": "Q031",
+    "zh": "力码的前端与中间层如何配合完成投保？",
+    "en": "How did Lima's UI and middleware work together on applications?",
+    "answer": "React 表单根据产品规则收集并校验投保数据，Node.js 接入层适配保司请求并归一返回值。这样，前端负责交互和输入反馈，适配层负责字段语义；前端应根据返回的业务结果展示成功或提示修正。",
+    "sources": [
+      "insurance-api",
+      "insurance-validation"
+    ],
+    "evidenceVersion": "647bd33d8e2c4e88068b"
+  },
+  {
+    "id": "Q032",
+    "zh": "嘉诚的页面配置除了预览还能生成什么？",
+    "en": "What can Jiacheng generate from page configurations besides previews?",
+    "answer": "同一页面描述可用于预览和生成 Vue 源码。服务端持久化配置后，生成器读取组件类型、属性、布局与事件配置来产生页面代码；Schema 验证能减少结构错误，生成结果仍需要运行验证。",
+    "sources": [
+      "low-code-save"
+    ],
+    "evidenceVersion": "0690e5a47148cb9ae905"
+  },
+  {
+    "id": "Q033",
+    "zh": "在质量 AI 平台中，Spring Boot 和 Python 怎样协作？",
+    "en": "How do Spring Boot and Python work together in the quality AI platform?",
+    "answer": "Spring Boot 负责请求受理和状态查询，Python 负责领取任务、调用执行逻辑并回写。PostgreSQL 是跨进程交接点，运行编号标识一次执行，租约决定当前谁有资格推进这条记录。",
+    "sources": [
+      "quality-architecture",
+      "quality-execution"
+    ],
+    "evidenceVersion": "8a9cd70ba3be8bcae7e5"
+  },
+  {
+    "id": "Q034",
+    "zh": "Yansu 的 React 界面如何调用 Go 进程？",
+    "en": "How does Yansu's React interface call the Go process?",
+    "answer": "React/TypeScript 通过 Wails 绑定调用 Go 方法；执行期间由运行时事件把进度和增量结果送回前端。这是一条本地进程调用与事件反馈链路，和通过公网 HTTP 访问后端有不同的部署边界。",
+    "sources": [
+      "yansu-go"
+    ],
+    "evidenceVersion": "74eecbdbb75b40271ba5"
+  },
+  {
+    "id": "Q035",
+    "zh": "狮桥的级联表单用在哪类页面？",
+    "en": "Where were cascading forms used in the logistics platform?",
+    "answer": "级联表单与动态列表用于物流中后台的查询和业务页面。上一级选项变化时，下一级的可选范围需要随业务关系更新；联调的关键是页面选项值与服务接口接受的编码一致。具体级联字段尚无公开清单。",
+    "sources": [
+      "logistics-lists"
+    ],
+    "evidenceVersion": "a30e2bfcde3df4975b3b"
+  },
+  {
+    "id": "Q036",
+    "zh": "用友财务模块里，吴超做过哪些数据库相关工作？",
+    "en": "What database work did he do for Yonyou's finance module?",
+    "answer": "吴超在用友负责财务接口中的数据库访问，并参与业务问题修复。以核对合计为例，可以先确定汇总的最小单位是一张单据还是一条明细，再检查关联之后一条明细出现了几次；单看最终合计很难区分是漏查、重复累计还是页面显示精度不同。验证时固定同一期间和状态，比对业务主键、明细金额与接口合计。以上是数据核对方法；具体表结构和数据库产品仍需本人确认。",
+    "sources": [
+      "erp-java"
+    ],
+    "evidenceVersion": "7894777f4145012f8cfb"
+  },
+  {
+    "id": "Q037",
+    "zh": "低代码平台如何处理不合规的模型输出？",
+    "en": "How does the low-code platform handle invalid model output?",
+    "answer": "先检查输出是否符合提案结构，再看组件白名单、属性类型和布局约束。不通过时把可定位的错误交给修复步骤；通过后还要校验页面修订号，再应用变更，避免修对了格式却写到了旧版本。",
+    "sources": [
+      "low-code-schema",
+      "low-code-save"
+    ],
+    "evidenceVersion": "3cfd964d49f54bfa17b1"
+  },
+  {
+    "id": "Q038",
+    "zh": "质量 AI 如何让页面断线后继续读进度？",
+    "en": "How can the quality AI UI resume reading progress after a disconnect?",
+    "answer": "React 工作台先用运行编号找到已有任务，保存自己已消费的事件游标。断线重连时从该游标之后续读 SSE，并按序号去重；这样既能找回断线期间的进度，也能避免重复展示。浏览器只需要恢复订阅，重新提交会创建另一轮执行。另一个边界是模板版本：旧任务恢复并完成，只能说明它绑定的模板修订通过了这次试运行。",
+    "sources": [
+      "quality-delivery"
+    ],
+    "evidenceVersion": "13b525d91a9f36bd41c7"
+  },
+  {
+    "id": "Q039",
+    "zh": "狮桥的 Java 接口如何配合运输状态展示？",
+    "en": "How did Shiqiao's Java APIs support shipment status displays?",
+    "answer": "Java 业务接口提供运输业务状态，调度页面要把接口返回值映射为相应的展示。吴超参与这部分维护和联调。定位点反映车辆位置，运输状态反映业务进展，两类数据应分别核对。",
+    "sources": [
+      "logistics-tms"
+    ],
+    "evidenceVersion": "2d449a7fb63552f43b96"
+  },
+  {
+    "id": "Q040",
+    "zh": "哪些项目可以说明吴超的接口集成经验？",
+    "en": "Which projects illustrate his experience integrating APIs?",
+    "answer": "保险是业务接口适配：Node.js 统一不同保司的数据模型。质量 AI 是模型接口适配：Python 用 httpx 接收流式响应，处理工具参数、结束信号和用量。Yansu 则用 Wails 连接桌面 UI 与本地 Go 后端。",
+    "sources": [
+      "insurance-api",
+      "quality-gateway",
+      "yansu-go"
+    ],
+    "evidenceVersion": "ccc7464fbc2e4b9922cc"
+  },
+  {
+    "id": "Q041",
+    "zh": "力码动态校验中的“200+”具体指什么？",
+    "en": "What does the figure of 200+ refer to in Lima's validation system?",
+    "answer": "200+ 指动态校验覆盖的业务场景。技术重点是把不同产品的规则转化为页面可执行的校验，并与保司适配结果联调。它不是保司数量、交易量、成功率或个人独立开发的接口数。",
+    "sources": [
+      "insurance-validation"
+    ],
+    "evidenceVersion": "d21c5e2204df2d33949f"
+  },
+  {
+    "id": "Q042",
+    "zh": "Yansu 怎样展示一次工具调用的过程？",
+    "en": "How does Yansu show what happens during a tool call?",
+    "answer": "任务进入本地 Go 运行时后，模型先给出工具请求。运行时解析输入、检查权限，再交给注册的工具；同一轮的工具结果组合后回传模型，模型才能继续生成后续内容。同时 Go 发出 AgentEvent，React 逐步显示工具请求、结果或错误。因此看见“已调用”只代表工具步骤开始，要看对应结果才能判断是否成功。吴超可确认的个人贡献是 Go 后端开发。",
+    "sources": [
+      "yansu-go"
+    ],
+    "evidenceVersion": "74eecbdbb75b40271ba5"
+  },
+  {
+    "id": "Q043",
+    "zh": "质量 AI 在模型用量未知时怎样处理预留费用？",
+    "en": "What happens to a quality AI reservation when usage is unknown?",
+    "answer": "收到完整结束信号并取得有效用量后才更新预留票据。断流或用量缺失时，远端可能已产生费用，释放全部预留会低估支出，因此保留预留。账务上的不确定与用户是否看到部分文本要分别处理。",
+    "sources": [
+      "quality-budget",
+      "quality-gateway"
+    ],
+    "evidenceVersion": "6c68e108510cd31ee6dc"
+  },
+  {
+    "id": "Q044",
+    "zh": "嘉诚用 TypeORM 持久化哪类配置？",
+    "en": "What configuration does Jiacheng persist with TypeORM?",
+    "answer": "保存对象是描述页面的配置，包括组件、属性、布局、交互事件及页面元信息。NestJS 按页面 ID 接收更新，服务层处理页面及项目关联，TypeORM 数据访问层完成读写。这里的配置持久化与源码生成是两个阶段。",
+    "sources": [
+      "low-code-save"
+    ],
+    "evidenceVersion": "0690e5a47148cb9ae905"
+  },
+  {
+    "id": "Q045",
+    "zh": "狮桥项目里有哪些由吴超开发的页面组件？",
+    "en": "Which UI components did he develop for Shiqiao?",
+    "answer": "吴超开发 React 调度页面、动态列表、多级联动表单以及百度地图轨迹回放。动态列表对接业务字段，地图消费位置记录，状态展示与 Java 接口联调；每类组件对数据形态的要求不同。",
+    "sources": [
+      "logistics-lists",
+      "logistics-tms"
+    ],
+    "evidenceVersion": "0f00168927e1bf517bb4"
+  },
+  {
+    "id": "Q046",
+    "zh": "质量 AI 怎样区分任务受理和任务执行？",
+    "en": "How does quality AI separate task acceptance from execution?",
+    "answer": "受理成功表示任务已记录且有运行编号；执行完成要等 Worker 领取、调用模型或工具并写回终态。把两者拆开后，页面可以快速取得任务标识，后端也能持久化进度并处理取消或接管。",
+    "sources": [
+      "quality-architecture",
+      "quality-execution"
+    ],
+    "evidenceVersion": "8a9cd70ba3be8bcae7e5"
+  },
+  {
+    "id": "Q047",
+    "zh": "嘉诚的 JSON DSL 包含哪些页面信息？",
+    "en": "What page information does Jiacheng's JSON DSL describe?",
+    "answer": "页面 DSL 描述组件树、属性、布局和事件，让同一配置可用于编辑、保存和渲染。后端校验时可用组件定义检查属性类型或嵌套关系；业务效果仍要通过预览或针对性验证确认。",
+    "sources": [
+      "low-code-save"
+    ],
+    "evidenceVersion": "0690e5a47148cb9ae905"
+  },
+  {
+    "id": "Q048",
+    "zh": "保险平台的中间层为什么需要聚合接口？",
+    "en": "Why does the insurance platform aggregate APIs in middleware?",
+    "answer": "不同保司的请求字段、返回结构和业务编码不一致。Node.js 中间层统一接入和转换，向页面暴露稳定模型；保司改动时可以集中调整适配逻辑，减少对多处投保页面的影响。",
+    "sources": [
+      "insurance-api"
+    ],
+    "evidenceVersion": "73f4cd477dad26e39c9b"
+  },
+  {
+    "id": "Q049",
+    "zh": "哪些业务问题适合用配置化页面解决？",
+    "en": "Which business problems did his configurable pages address?",
+    "answer": "适合配置化的是结构重复、变化集中在字段和规则的场景，例如狮桥标准列表、力码产品表单、嘉诚装配页面。服务端仍须处理真实数据、请求校验和业务结果；可配置界面不能替代领域接口。",
+    "sources": [
+      "low-code-save",
+      "logistics-lists",
+      "insurance-validation"
+    ],
+    "evidenceVersion": "ef4a01e9d824e860e004"
+  },
+  {
+    "id": "Q050",
+    "zh": "Yansu 在桌面端使用 SQLite 做什么？",
+    "en": "What does Yansu use SQLite for on the desktop?",
+    "answer": "SQLite 用于在本地保存会话及关联记录，使桌面应用重开后可以继续任务上下文。它与公共网络服务上的共享数据库用途不同。已知的是产品存储方案，个人负责的表设计尚未具体确认。",
+    "sources": [
+      "yansu-go"
+    ],
+    "evidenceVersion": "74eecbdbb75b40271ba5"
+  },
+  {
+    "id": "Q051",
+    "zh": "狮桥私域应用使用 TypeORM 和哪种数据库？",
+    "en": "Which database did Shiqiao's mobile apps access through TypeORM?",
+    "answer": "狮桥私域接口用 TypeORM 读写 MySQL。调用链是小程序或 App 发起查询或提交、NestJS 处理参数及业务逻辑、数据访问层完成读取或更新，再向客户端返回业务状态。",
+    "sources": [
+      "logistics-mobile"
+    ],
+    "evidenceVersion": "e7a4c47eef1ecacc621d"
+  },
+  {
+    "id": "Q052",
+    "zh": "质量 AI 怎样把模型的流式输出传给调用方？",
+    "en": "How does quality AI deliver streaming model output to callers?",
+    "answer": "质量 AI 有两段流：Python 网关通过 httpx 读取模型的 SSE 分片并处理文本、工具信息和用量；工作台按运行事件查看执行进度。模型协议的结束标记和页面重连使用的事件游标承担不同职责。",
+    "sources": [
+      "quality-gateway",
+      "quality-delivery"
+    ],
+    "evidenceVersion": "ee408c8eb068e86a63a6"
+  },
+  {
+    "id": "Q053",
+    "zh": "低代码平台为什么要检查页面修订号？",
+    "en": "Why check the page revision in the low-code platform?",
+    "answer": "编辑器提交的 AI 提案引用生成时的页面修订号。假设模型读取的是第 5 版，返回前用户手动改了按钮属性并保存为第 6 版；即使提案中的组件名、属性类型都合法，直接写回也可能覆盖用户的修改。应用阶段要核对当前修订号，出现版本差异就不能按原提案直接覆盖。结构校验判断修改是否合法，修订号判断这次修改是否仍适用于当前页面。",
+    "sources": [
+      "low-code-save"
+    ],
+    "evidenceVersion": "0690e5a47148cb9ae905"
+  },
+  {
+    "id": "Q054",
+    "zh": "质量 AI 目前验证过的部署环境是什么？",
+    "en": "In what environment has the quality AI platform been deployed?",
+    "answer": "可核实的是 React 工作台、Spring Boot API 和 Python Worker 已在腾讯云测试环境部署并联调。验证可以沿一次试运行检查运行编号、任务状态和执行结果。生产 SLA、流量和个人值班职责没有同等依据。",
+    "sources": [
+      "quality-delivery"
+    ],
+    "evidenceVersion": "13b525d91a9f36bd41c7"
+  },
+  {
+    "id": "Q055",
+    "zh": "吴超在力码负责的页面工作与接口协作有什么区别？",
+    "en": "Which Lima UI work did he own, and where did he collaborate on APIs?",
+    "answer": "吴超开发投保页面及动态校验，参与 Node.js 中间层的保司接口聚合和字段映射，也参与 Java 业务接口维护。讲分工时可用一次提交说明三层的边界：页面输入、保司适配和业务结果。",
+    "sources": [
+      "insurance-api"
+    ],
+    "evidenceVersion": "73f4cd477dad26e39c9b"
+  },
+  {
+    "id": "Q056",
+    "zh": "从用友 ERP 到狮桥 TMS，Java 的应用场景有何变化？",
+    "en": "How did his use of Java change from Yonyou ERP to Shiqiao TMS?",
+    "answer": "在用友，Java 处理 ERP 财务模块服务接口和数据库访问；在狮桥，Java 业务接口服务物流调度，吴超参与维护并核对运输状态和页面展示。不能据两段 Java 经历推断使用了相同的数据模型或框架。",
+    "sources": [
+      "erp-java",
+      "logistics-tms"
+    ],
+    "evidenceVersion": "c0099830ed8b47e6b804"
+  },
+  {
+    "id": "Q057",
+    "zh": "狮桥标准化列表的“200+”如何理解？",
+    "en": "What does 200+ mean for Shiqiao's standardized lists?",
+    "answer": "200+ 是由 Schema 驱动的标准化列表页数量。一个通用渲染器配合列定义和表单配置支持多种业务页面；规模体现配置复用的范围，并不能换算成接口数量或性能改善比例。",
+    "sources": [
+      "logistics-lists"
+    ],
+    "evidenceVersion": "a30e2bfcde3df4975b3b"
+  },
+  {
+    "id": "Q058",
+    "zh": "质量 AI 的预算控制为什么需要数据库事务？",
+    "en": "Why does the quality AI budget mechanism need a database transaction?",
+    "answer": "预留要把“读取当月已占金额、判断上限、写本次票据”放进一个写事务。SQLite 的 BEGIN IMMEDIATE 使并发申请串行核算；后续请求读到前一笔预留，即使第一笔模型调用还没结束。",
+    "sources": [
+      "quality-budget"
+    ],
+    "evidenceVersion": "0ec5699ad80a6b6f877d"
+  },
+  {
+    "id": "Q059",
+    "zh": "嘉诚如何把保存的配置重新加载到编辑器？",
+    "en": "How does Jiacheng reload a saved configuration into its editor?",
+    "answer": "页面按 ID 读取详情，数据访问层取得已保存的页面配置，编辑器据此重建组件树和属性，再执行预览。排查“保存后丢失”时，可对照提交内容、详情返回和编辑器重建结果来定位是哪一步变化。",
+    "sources": [
+      "low-code-save"
+    ],
+    "evidenceVersion": "0690e5a47148cb9ae905"
+  },
+  {
+    "id": "Q060",
+    "zh": "Yansu 后端可以证明哪些 Go 开发经验？",
+    "en": "What Go experience is supported by his work on Yansu?",
+    "answer": "已确认本人为 Yansu Desktop 编写 Go 后端，可以讨论本地进程、Wails 调用、运行事件与会话恢复的架构关系。产品使用 React 和 SQLite；具体子模块所有权、上线指标或云端 Go 运维不能直接归给本人。",
+    "sources": [
+      "yansu-go"
+    ],
+    "evidenceVersion": "74eecbdbb75b40271ba5"
+  },
+  {
+    "id": "Q061",
+    "zh": "吴超在哪些项目处理过异步状态？",
+    "en": "Where has he handled asynchronous state?",
+    "answer": "质量 AI 用持久任务状态、租约及事件表达长任务进度；Yansu 用本地运行事件把后端执行反馈到桌面；狮桥私域应用有状态接口与推送协作。比较这些项目时要区分任务所有权、通知传递和最终业务状态。",
+    "sources": [
+      "quality-delivery",
+      "quality-execution",
+      "yansu-go",
+      "logistics-mobile"
+    ],
+    "evidenceVersion": "6baa20d78a722d92f98a"
+  },
+  {
+    "id": "Q062",
+    "zh": "质量 AI 的租约在任务执行期间怎样保持有效？",
+    "en": "How does a quality AI worker keep its lease valid during execution?",
+    "answer": "Worker 启动心跳，按租约时长的一个分数周期续租。更新条件校验任务 ID、epoch、running 状态、租约和截止时间。过期或已被接管时更新不会命中，旧进程因此失去推进任务的资格。",
+    "sources": [
+      "quality-execution"
+    ],
+    "evidenceVersion": "7cf185f6e66b50028354"
+  },
+  {
+    "id": "Q063",
+    "zh": "狮桥智运如何连接订单与承运资源？",
+    "en": "How does Shiqiao's TMS connect orders with carriers?",
+    "answer": "智运把订单和承运资源联系起来，使物流企业能够围绕同一运输业务组织调车和过程管理。产品介绍可用于解释调度页面的使用背景；具体匹配算法和运价策略没有个人开发证据。",
+    "sources": [
+      "logistics-product"
+    ],
+    "evidenceVersion": "cff364fcd88ba7d9a6ee"
+  },
+  {
+    "id": "Q064",
+    "zh": "力码的 Node.js 层怎样处理保司返回值？",
+    "en": "How did Lima's Node.js layer adapt insurer responses?",
+    "answer": "将不同保司返回字段和编码映射为页面能够统一消费的业务结构。关键是区分请求成功抵达和业务办理成功，避免页面把技术层成功当成投保成功；具体保司错误码未公开。",
+    "sources": [
+      "insurance-api"
+    ],
+    "evidenceVersion": "73f4cd477dad26e39c9b"
+  },
+  {
+    "id": "Q065",
+    "zh": "嘉诚设计器如何处理组件属性与事件？",
+    "en": "How are component properties and events represented in Jiacheng's editor?",
+    "answer": "组件属性描述当前配置，事件描述用户操作触发的行为。设计器把两者作为 DSL 的不同部分维护，保存后由服务端持久化，重新加载时按定义恢复。模型修改属性时需匹配组件允许的字段。",
+    "sources": [
+      "low-code-save"
+    ],
+    "evidenceVersion": "0690e5a47148cb9ae905"
+  },
+  {
+    "id": "Q066",
+    "zh": "质量 AI 如何从 GPT 响应中取得实际用量？",
+    "en": "How does quality AI extract actual usage from GPT responses?",
+    "answer": "网关请求启用流式用量返回，读取 SSE 中的 usage 记录，并分别收集文本和工具调用分片。完整结束后以实际输入、输出 token 结算。若只拿到部分内容，不能从文本长度推出供应商最终计费。",
+    "sources": [
+      "quality-gateway"
+    ],
+    "evidenceVersion": "40505d4e79a3b17b2887"
+  },
+  {
+    "id": "Q067",
+    "zh": "Yansu 工作台和质量 AI 工作台的交互有何区别？",
+    "en": "How do interactions differ between Yansu Desktop and the quality AI workbench?",
+    "answer": "Yansu 是本地桌面架构，React 通过 Wails 调 Go 并接收本地运行事件。质量 AI 是跨进程服务，工作台调用 Spring Boot，PostgreSQL 持久化任务，Python Worker 领取后执行。两者都有增量反馈，但调用边界与恢复依据不同。",
+    "sources": [
+      "yansu-go",
+      "quality-delivery"
+    ],
+    "evidenceVersion": "ac104d06541f3b9c9db6"
+  },
+  {
+    "id": "Q068",
+    "zh": "狮桥移动端发布时，吴超配合了哪些工作？",
+    "en": "How did he help with release integration for Shiqiao's mobile apps?",
+    "answer": "吴超配合狮桥私域应用的状态推送及部署联调。可以说明如何沿客户端提交、NestJS 返回和 MySQL 读写检查一次变更。现有记录不能细化为独立承担生产发布、集群治理或某次线上事故。",
+    "sources": [
+      "logistics-mobile"
+    ],
+    "evidenceVersion": "e7a4c47eef1ecacc621d"
+  },
+  {
+    "id": "Q069",
+    "zh": "低代码平台的 Schema 校验能发现哪些问题？",
+    "en": "What errors can schema validation catch in the low-code platform?",
+    "answer": "可检查必填字段、属性类型、组件白名单以及允许的嵌套。模型若输出不存在的组件或错误类型，提案可以在进入页面前被拦下。字段合法仍可能表达错误的业务意图，所以还需要业务验证。",
+    "sources": [
+      "schema-notes",
+      "low-code-schema"
+    ],
+    "evidenceVersion": "c5e15d98749ffb88a108"
+  },
+  {
+    "id": "Q070",
+    "zh": "质量 AI 为什么不能直接重试结果未知的外部调用？",
+    "en": "Why avoid blindly retrying a quality AI call with an unknown outcome?",
+    "answer": "进程失联只表示没拿到最终结果，外部系统可能已经执行。后端在有副作用的步骤派发前记录标记；恢复时若仍是已派发、未确认的状态，转入复核，避免重复执行。租约只解决谁来处理，不能证明外部操作没发生。",
+    "sources": [
+      "quality-execution"
+    ],
+    "evidenceVersion": "7cf185f6e66b50028354"
+  },
+  {
+    "id": "Q071",
+    "zh": "保险和物流两个项目中的“200+”统计对象有什么区别？",
+    "en": "What do the two figures of 200+ count in insurance and logistics?",
+    "answer": "保险统计的是动态校验场景，物流统计的是标准化列表页。前者描述规则覆盖范围，后者描述配置驱动的页面数量。单位不同，不能相加得出平台功能总量，更不能据此声称后端吞吐量。",
+    "sources": [
+      "insurance-validation",
+      "logistics-lists"
+    ],
+    "evidenceVersion": "927b139e289d5dd38fb7"
+  },
+  {
+    "id": "Q072",
+    "zh": "吴超有哪些项目经历涉及数据持久化？",
+    "en": "Which projects demonstrate his experience persisting data?",
+    "answer": "嘉诚持久化页面配置以便重新编辑；狮桥私域用 MySQL 保存业务数据；质量 AI 用 PostgreSQL 交接任务并保留状态；Yansu 用 SQLite 保存本地会话。回答存储经验时应先说保存什么、谁读写、恢复时凭什么定位。",
+    "sources": [
+      "low-code-save",
+      "logistics-mobile",
+      "quality-architecture",
+      "yansu-go"
+    ],
+    "evidenceVersion": "45c7f521aa16d4907257"
+  },
+  {
+    "id": "Q073",
+    "zh": "Yansu 的 Wails 在前后端之间承担什么角色？",
+    "en": "What role does Wails play between Yansu's frontend and backend?",
+    "answer": "Wails 将 Go 能力提供给 React/TypeScript 界面调用，同时允许后端发运行事件。前者对应发起任务，后者对应持续展示进展。会话跨启动恢复则依赖持久化，不靠事件通道本身。",
+    "sources": [
+      "yansu-go"
+    ],
+    "evidenceVersion": "74eecbdbb75b40271ba5"
+  },
+  {
+    "id": "Q074",
+    "zh": "质量 AI 返回的运行编号有什么用？",
+    "en": "What is the run ID returned by the quality AI platform used for?",
+    "answer": "运行编号把提交、执行、查询或取消关联到同一次试运行。接口受理后先返回编号，Worker 独立推进；页面随后可按编号查询状态或读取事件，而无需让最初的请求一直占着连接等待。",
+    "sources": [
+      "quality-delivery"
+    ],
+    "evidenceVersion": "13b525d91a9f36bd41c7"
+  },
+  {
+    "id": "Q075",
+    "zh": "嘉诚的组件注册表和属性校验各负责什么？",
+    "en": "How do Jiacheng's component registry and property checks differ?",
+    "answer": "注册表决定“可以选什么组件”，属性约束决定“对选定的组件可以传什么值”。两者通过后还要检查页面上下文、修订号及业务效果。这样能同时控制生成范围与应用变更的时机。",
+    "sources": [
+      "low-code-schema"
+    ],
+    "evidenceVersion": "9cb022f3a352e73ce312"
+  },
+  {
+    "id": "Q076",
+    "zh": "狮桥的调度界面与移动端状态推送有哪些不同？",
+    "en": "How did Shiqiao's dispatch UI differ from its mobile status updates?",
+    "answer": "TMS 调度页面呈现运单、运输状态或车辆轨迹，由业务接口提供数据；私域小程序与 App 则涉及查询、提交和状态推送。一个侧重调度人员查看和判断，一个侧重客户端及时获取业务变化。",
+    "sources": [
+      "logistics-tms",
+      "logistics-mobile"
+    ],
+    "evidenceVersion": "55a3a41351894e34661e"
+  },
+  {
+    "id": "Q077",
+    "zh": "力码如何隔离页面与保司原始接口之间的差异？",
+    "en": "How did Lima shield its UI from differences in insurer APIs?",
+    "answer": "把易变的外部字段和返回结构集中到 Node.js 适配层，页面使用统一投保模型。接口变更时先检查适配映射和业务校验，再核对页面提示。这样可以缩小联调范围，同时保留保司业务结果。",
+    "sources": [
+      "insurance-api"
+    ],
+    "evidenceVersion": "73f4cd477dad26e39c9b"
+  },
+  {
+    "id": "Q078",
+    "zh": "质量 AI 为什么把模型执行移到独立 Worker？",
+    "en": "Why run model tasks in a separate worker in quality AI?",
+    "answer": "模型调用耗时且可能断流，若绑定最初的 HTTP 请求，客户端断线会增加状态恢复难度。独立 Worker 从持久队列领取，API 提供查询和取消，租约支持进程中断后的接管。代价是必须显式维护状态、代次和恢复规则。",
+    "sources": [
+      "quality-architecture",
+      "quality-execution"
+    ],
+    "evidenceVersion": "8a9cd70ba3be8bcae7e5"
+  },
+  {
+    "id": "Q079",
+    "zh": "低代码平台的 RAG 目前处于什么阶段？",
+    "en": "What is the documented status of RAG in the low-code platform?",
+    "answer": "公开资料把 RAG 列为后续扩展。当前可以具体讲组件注册表、按需获取页面上下文、结构化提案和 Schema 校验；这些是已记录的能力，不应包装成已部署向量索引及检索增强系统。",
+    "sources": [
+      "low-code-schema"
+    ],
+    "evidenceVersion": "9cb022f3a352e73ce312"
+  },
+  {
+    "id": "Q080",
+    "zh": "哪些项目体现了吴超处理界面与服务状态同步的经验？",
+    "en": "Which projects show his work keeping UI and service state in sync?",
+    "answer": "质量 AI 工作台用运行编号和事件游标同步后台任务，狮桥调度页面对齐 Java 接口返回的运输状态，Yansu 把 Go 运行事件送回本地 React UI。三种情形分别适合讨论断线续读、业务值映射和进程事件通信。",
+    "sources": [
+      "quality-delivery",
+      "logistics-tms",
+      "yansu-go"
+    ],
+    "evidenceVersion": "5ba6dc0e7e1bd110eca1"
+  },
+  {
+    "id": "Q081",
+    "zh": "狮桥 TMS 中，产品范围和吴超的个人职责分别是什么？",
+    "en": "How does Shiqiao TMS's product scope compare with his personal role?",
+    "answer": "产品面向物流企业，覆盖订单、运力、调度及相关业务。吴超能确认的是 React 调度页面与轨迹回放、Java 业务接口维护和状态联调。私域移动端 NestJS 查询与提交属于另一业务入口，产品整体范围不等于个人责任。",
+    "sources": [
+      "logistics-product",
+      "logistics-tms",
+      "logistics-mobile"
+    ],
+    "evidenceVersion": "962ef63788442e3084e9"
+  },
+  {
+    "id": "Q082",
+    "zh": "质量 AI 的任务状态和费用预留分别存在哪里？",
+    "en": "Where does quality AI store task state and budget reservations?",
+    "answer": "任务状态、租约及运行事件在 PostgreSQL 中，供 API 和 Worker 协调执行；官方模型调用费用预留在 SQLite 的月度账本中，按票据预留与结算。两套数据分别回答“任务走到哪”和“预算还剩多少”。",
+    "sources": [
+      "quality-architecture",
+      "quality-budget"
+    ],
+    "evidenceVersion": "15638e6e3ad26d41735d"
+  },
+  {
+    "id": "Q083",
+    "zh": "Yansu 上一次任务从输入到结果展示会经过哪些环节？",
+    "en": "What path does a Yansu task take from input to displayed results?",
+    "answer": "用户从 React 工作台提交任务，通过 Wails 调用 Go。Go 先检查同一会话是否已有任务运行、建立取消上下文，再载入 SQLite 会话历史。原生运行循环读取模型输出；遇到工具请求时先解析与校验参数，经权限检查后执行，将结果回传给模型。文本和工具进度转成 AgentEvent 返回界面，历史记录供下次恢复。这是产品的执行过程，吴超确认参与其中的 Go 后端开发。",
+    "sources": [
+      "yansu-go"
+    ],
+    "evidenceVersion": "74eecbdbb75b40271ba5"
+  },
+  {
+    "id": "Q084",
+    "zh": "嘉诚 Vue 设计器和狮桥 React 页面各自解决什么问题？",
+    "en": "What problems did Jiacheng's Vue editor and Shiqiao's React pages solve?",
+    "answer": "嘉诚设计器解决“如何编辑、校验、保存一份可生成页面的配置”，后端是 NestJS 配置服务；狮桥 React 页面解决“如何看调度业务和车辆运行情况”，后端联调围绕运输状态。前者核心对象是页面定义，后者是业务数据。",
+    "sources": [
+      "low-code-save",
+      "logistics-tms"
+    ],
+    "evidenceVersion": "7b7ea0742b05ccfb3827"
+  },
+  {
+    "id": "Q085",
+    "zh": "吴超如何在质量 AI 中处理模型流式响应不完整的情况？",
+    "en": "How does his quality AI integration handle incomplete model streams?",
+    "answer": "网关分别处理内容分片、工具参数、usage 和结束信号。缺少完整结束信号时报告模型响应不完整；模型超时走单独错误路径。对可能已计费的官方请求，仅有部分文本不能作为释放费用预留的依据。",
+    "sources": [
+      "quality-gateway",
+      "quality-budget"
+    ],
+    "evidenceVersion": "9eaa5454db63760c2464"
+  },
+  {
+    "id": "Q086",
+    "zh": "狮桥私域小程序和 App 共用了哪类服务端能力？",
+    "en": "What backend capabilities supported Shiqiao's mini program and app?",
+    "answer": "两种移动入口均涉及查询和提交业务数据。吴超开发了部分 NestJS 接口，经 TypeORM 操作 MySQL，并参与状态推送联调。资料不能推出所有终端都复用完全相同的接口地址或版本。",
+    "sources": [
+      "logistics-mobile"
+    ],
+    "evidenceVersion": "e7a4c47eef1ecacc621d"
+  },
+  {
+    "id": "Q087",
+    "zh": "用友和力码的 Java 工作各自涉及什么业务？",
+    "en": "What business domains did his Java work cover at Yonyou and Lima?",
+    "answer": "用友 Java 针对 ERP 财务模块的业务接口和数据访问，吴超负责开发维护和问题修复；力码 Java 用于保险业务接口，吴超参与维护与联调，同时参与 Node.js 中间层与保司的适配工作。",
+    "sources": [
+      "erp-java",
+      "insurance-api"
+    ],
+    "evidenceVersion": "8d42d9687cf4bdf33411"
+  },
+  {
+    "id": "Q088",
+    "zh": "低代码平台里，通过结构校验意味着业务逻辑一定正确吗？",
+    "en": "Does a valid low-code schema guarantee correct business behavior?",
+    "answer": "不能。类型正确、字段齐全，只能说明配置满足结构约束。例如按钮可以引用一个合法的动作，但仍可能选择了不符合用户意图的动作。后续要核对业务语义、页面版本并通过预览或测试验证效果；示例是原理说明。",
+    "sources": [
+      "schema-notes"
+    ],
+    "evidenceVersion": "f8ef6c081a9210a17c1a"
+  },
+  {
+    "id": "Q089",
+    "zh": "吴超有哪些可以具体说明的 AI 应用交付经历？",
+    "en": "What concrete AI application work has he delivered?",
+    "answer": "质量 AI 可以讲从 Spring Boot 受理到 Python Worker 执行、GPT 网关和预算控制；嘉诚讲从工具获取页面上下文到结构化修改与校验；Yansu 讲本地 Go 后端和 Wails 事件。三个例子分别说明服务编排、受控变更和桌面集成。",
+    "sources": [
+      "quality-architecture",
+      "quality-gateway",
+      "low-code-save",
+      "yansu-go"
+    ],
+    "evidenceVersion": "787e8c947e9896e8e839"
+  },
+  {
+    "id": "Q090",
+    "zh": "质量 AI 在得到实际费用后如何结算？",
+    "en": "How does quality AI settle a reservation once actual usage is known?",
+    "answer": "有有效的 prompt_tokens 和 completion_tokens 后，按相应模型费率计算实际金额，按原票据更新预留记录。月度占用因此从保守上限调整为实耗。缺少可靠用量时保留预留，避免把未知费用当作零。",
+    "sources": [
+      "quality-budget"
+    ],
+    "evidenceVersion": "0ec5699ad80a6b6f877d"
+  },
+  {
+    "id": "Q091",
+    "zh": "狮桥的轨迹回放与运输状态分别依赖哪些数据？",
+    "en": "What data supports route playback and shipment status at Shiqiao?",
+    "answer": "地图回放消费按车辆与时间关联的位置记录；运输状态来自业务接口，表达运单或运输任务进展。位置变动本身不能判定某个业务环节已经完成。吴超负责 React 地图展示并参与 Java 状态接口联调，轨迹存储引擎尚未确认。",
+    "sources": [
+      "logistics-tms"
+    ],
+    "evidenceVersion": "2d449a7fb63552f43b96"
+  },
+  {
+    "id": "Q092",
+    "zh": "保险平台如何用 TypeScript 协作开发前后端？",
+    "en": "How did TypeScript support frontend and backend work on the insurance platform?",
+    "answer": "前端投保页面和 Node.js 中间层可以用 TypeScript 表达统一业务字段，适配层负责把外部保司结构转为这个模型。类型约束有助于开发时发现不一致，但外部响应仍需运行时校验；现有证据不能证明共用某个具体包。",
+    "sources": [
+      "insurance-api",
+      "insurance-validation"
+    ],
+    "evidenceVersion": "647bd33d8e2c4e88068b"
+  },
+  {
+    "id": "Q093",
+    "zh": "嘉诚页面保存接口与 AI 修改页面的校验步骤有何区别？",
+    "en": "How does saving a Jiacheng page differ from validating an AI edit?",
+    "answer": "手工保存以页面 ID 接收 DTO，服务层处理页面内容与项目关联。AI 修改则多一次提案检查：组件是否允许、属性是否合法、生成时的版本是否仍适用，验证后才提交。两个入口共享页面对象，输入可信程度不同。",
+    "sources": [
+      "low-code-save"
+    ],
+    "evidenceVersion": "0690e5a47148cb9ae905"
+  },
+  {
+    "id": "Q094",
+    "zh": "质量 AI 的 SSE 事件游标解决了什么问题？",
+    "en": "What problem does the SSE event cursor solve in quality AI?",
+    "answer": "游标记录客户端已消费到的事件位置。连接恢复时，页面从该位置之后继续读，并依据事件序号去重，避免丢进度或重复显示。运行编号选择任务，游标选择该任务的读取位置，两者不可互换。",
+    "sources": [
+      "quality-delivery"
+    ],
+    "evidenceVersion": "13b525d91a9f36bd41c7"
+  },
+  {
+    "id": "Q095",
+    "zh": "Yansu 和狮桥私域应用的存储方式有什么区别？",
+    "en": "How do storage choices differ between Yansu and Shiqiao's mobile services?",
+    "answer": "Yansu 在本地用 SQLite 保存桌面会话，读取者是本地应用；狮桥私域的移动端通过 NestJS 服务访问 MySQL，数据供业务查询和提交。比较重点是数据在哪里、谁可以读写，不能据此虚构当时的选型会议结论。",
+    "sources": [
+      "yansu-go",
+      "logistics-mobile"
+    ],
+    "evidenceVersion": "472c8a1069ae0ac206b4"
+  },
+  {
+    "id": "Q096",
+    "zh": "哪些经历可以用来评估吴超的全栈岗位匹配度？",
+    "en": "Which experiences are most relevant when assessing him for a full-stack role?",
+    "answer": "可选三条有明确边界的链路：嘉诚从 Vue 配置到 NestJS 与 TypeORM；质量 AI 从工作台提交到 PostgreSQL 与 Python Worker；狮桥从调度页面到 Java 状态联调。若岗位重 Go，再补 Yansu 桌面后端。",
+    "sources": [
+      "low-code-save",
+      "quality-architecture",
+      "logistics-tms"
+    ],
+    "evidenceVersion": "8777d0fc1b27de5bee8d"
+  },
+  {
+    "id": "Q097",
+    "zh": "如果岗位更重后端，可以先看哪三个项目？",
+    "en": "Which three projects are most relevant for a backend-heavy role?",
+    "answer": "优先看质量 AI 的异步执行与租约恢复、嘉诚 NestJS 的配置读写与版本校验、用友 ERP 的 Java 业务接口。前两项可以追问并发和数据一致性，第三项核实传统业务接口经验。若岗位指定 Go，则换入 Yansu 说明本地后端交付。",
+    "sources": [
+      "quality-architecture",
+      "quality-execution",
+      "low-code-save",
+      "erp-java"
+    ],
+    "evidenceVersion": "1b8a3e53bb2c0d10564f"
+  },
+  {
+    "id": "Q098",
+    "zh": "质量 AI 的架构职责和测试部署记录分别说明什么？",
+    "en": "What do the quality AI architecture and test deployment records each establish?",
+    "answer": "架构职责说明本人设计过 API、存储与执行进程的分工；腾讯云测试部署说明上述链路完成过环境联调。可通过运行编号串联入队、领取和结果来验证。不能由部署记录推导生产流量、可用性指标或个人值班年限。",
+    "sources": [
+      "quality-architecture",
+      "quality-delivery"
+    ],
+    "evidenceVersion": "ea821b253efe0e16dd6a"
+  },
+  {
+    "id": "Q099",
+    "zh": "从模型生成配置到 Vue 页面渲染，嘉诚有哪些检查步骤？",
+    "en": "What checks occur between model-generated configuration and Vue rendering at Jiacheng?",
+    "answer": "模型先产生受约束的页面变更，检查组件白名单、属性类型及布局嵌套，失败进入修复步骤；应用前再核对当前页面修订号，避免覆盖用户的新编辑。接受的配置进入 Vue 渲染或生成源码，仍需验证真实交互效果。",
+    "sources": [
+      "low-code-schema",
+      "low-code-save"
+    ],
+    "evidenceVersion": "3cfd964d49f54bfa17b1"
+  },
+  {
+    "id": "Q100",
+    "zh": "用友、嘉诚和 Yansu 的后端各自服务什么业务？",
+    "en": "How do the backends he worked on at Yonyou, Jiacheng and Yansu differ?",
+    "answer": "用友 Java 后端处理 ERP 财务模块接口与数据访问；嘉诚 Node.js/NestJS 服务保存和读取页面定义；Yansu Go 后端在桌面本地承接任务调用并回传事件。三者的服务对象分别是业务系统、可视化编辑器和桌面 AI 工作台。",
+    "sources": [
+      "erp-java",
+      "low-code-save",
+      "yansu-go"
+    ],
+    "evidenceVersion": "d1b1478f7ce54ce77d11"
+  },
+  {
+    "id": "Q101",
+    "zh": "移动端首页几个请求同时收到 401，怎样避免它们各刷一次令牌？",
+    "en": "How does the mobile app handle several home-screen requests getting a 401 at the same time?",
+    "answer": "需要认证的请求收到 401 后，会等待当前进程共享的 refreshPromise。第一个请求发起刷新，随后到达的请求等待同一个结果。刷新成功后，各自带新令牌重试原请求，重试标记限制再次刷新。排查时可对照一次刷新与随后恢复的多条业务请求。",
+    "sources": [
+      "mining-auth"
+    ],
+    "evidenceVersion": "e4e3a218cccb1200f31b"
+  },
+  {
+    "id": "Q102",
+    "zh": "北汽反索赔导入一批数据，有一行缺索赔单号。页面凭什么判断哪些行要重传？",
+    "en": "If one row in a BQMS claims import lacks a claim number, how can the UI tell which rows need attention?",
+    "answer": "后端保存来源数据时逐行校验，把缺单号等问题按行汇入错误列表，同时统计成功和失败数。Excel 导入与手工录入的行号偏移分别处理。页面应读取批次号、行号和错误原因，对照原始行修正；整次请求返回成功也可能包含失败行。",
+    "sources": [
+      "bqms-claims"
+    ],
+    "evidenceVersion": "3862c546c9c4ef40a0d2"
+  },
+  {
+    "id": "Q103",
+    "zh": "嘉诚编辑器打开独立页面和模板页面时，后端怎样选中正确的保存位置？",
+    "en": "How does Jiacheng route a save to the right store for a standalone page or a template page?",
+    "answer": "详情服务并行查独立页面、应用页面和模板页面，按命中结果给出 pageType。更新时先取详情识别类型，再按类型选择对应的数据访问方法，写入 pageData、名称、路径和修改人。排查保存到了哪里，可用同一个页面 ID 复查详情中的类型与内容。",
+    "sources": [
+      "jc-page-relations"
+    ],
+    "evidenceVersion": "6d6ebb120cba1d38e2e2"
+  },
+  {
+    "id": "Q104",
+    "zh": "奖励任务已创建，但手机上合约状态没变。后端先写了哪条记录？",
+    "en": "A reward task exists but the mobile app still shows the old contract status. Which record was written first?",
+    "answer": "startMining 校验登录用户的活动任务、所选合约和机器人后，先在 DynamoDB 保存任务及算力快照，再更新用户的合约状态。遇到两处显示不一致，可以先用 miningId 找到启动记录，再核对该用户所选合约的状态及首页重新查询的结果。这两次写入之间存在部分成功的窗口。",
+    "sources": [
+      "mining-session"
+    ],
+    "evidenceVersion": "d710f14e7dddb520e53d"
+  },
+  {
+    "id": "Q105",
+    "zh": "北汽来源数据命中过滤规则，和生成了账单但不用下发，查询结果有什么区别？",
+    "en": "In BQMS, how can you distinguish a filtered source row from a bill that was created but will not be dispatched?",
+    "answer": "过滤零件命中时，服务在来源记录上保留原因，跳过生成该条账单。自动不下发的分支会保存账单，写入相应状态并回写来源记录。排查列表里少一条时，先看来源行的生成标记和过滤原因，再按来源派生的记录号查账单及状态。",
+    "sources": [
+      "bqms-claims"
+    ],
+    "evidenceVersion": "3862c546c9c4ef40a0d2"
+  },
+  {
+    "id": "Q106",
+    "zh": "嘉诚页面能按 ID 打开，却在所属项目的列表里找不到，先查哪两处？",
+    "en": "A Jiacheng page opens by ID but is missing from its project list. What would you inspect first?",
+    "answer": "先读页面详情确认 pageType，并核对保存时 pageData.config 中的 projectIds。随后按页面 ID 查项目关联。保存过程中会清理旧关系，再按有效项目重建，最后更新页面配置。因此能按 ID 读到内容只证明页面记录存在，还要确认关联指向正确项目。",
+    "sources": [
+      "jc-page-relations"
+    ],
+    "evidenceVersion": "6d6ebb120cba1d38e2e2"
+  },
+  {
+    "id": "Q107",
+    "zh": "奖励任务启动时给出的预计收益，为什么不能直接显示成可领余额？",
+    "en": "Why can't the mobile app show a reward estimate from task creation as an immediately claimable balance?",
+    "answer": "启动响应中的预计收益由当时的合约、机器人和算力数据计算，任务记录保留这次快照。实际分配要等小时任务按当轮奖励池与算力占比计算、写明细并更新累计值，任务结束后才转入钱包。首页看进度用任务记录，展示可领金额应读钱包查询结果。",
+    "sources": [
+      "mining-session",
+      "mining-rewards"
+    ],
+    "evidenceVersion": "e77a40ba1a2c15ea9ba9"
+  },
+  {
+    "id": "Q108",
+    "zh": "10.01 元的反索赔账单由两家各承担一半，为什么两行相加可能多一分钱？",
+    "en": "Why can a BQMS claim of 10.01 split equally between two parties add up to one cent more?",
+    "answer": "这是按实现规则做的演算。两行比例合计 100%，每行原值都是 5.005。oneKeyDecompose 用 BigDecimal 的 HALF_UP 保留两位，各写入 5.01，合计 10.02。核对时应按同一账单号看每行比例与金额；这个方法逐行舍入，没有让末行吸收尾差的步骤。",
+    "sources": [
+      "bqms-claims"
+    ],
+    "evidenceVersion": "3862c546c9c4ef40a0d2"
+  },
+  {
+    "id": "Q109",
+    "zh": "同一个人在嘉诚两个项目里看到的按钮不同，怎样追到授权记录？",
+    "en": "How would you trace different button permissions for the same user in two Jiacheng projects?",
+    "answer": "先按用户和项目查角色，再查角色与权限的关联。服务用这些权限 ID 分别查询菜单和按钮，返回给前端。核对时固定同一用户，分别比较两个项目的角色及按钮权限，便能区分角色配置差异和界面渲染问题。具体业务接口的授权还要查看该入口的检查。",
+    "sources": [
+      "jc-permissions"
+    ],
+    "evidenceVersion": "f21a0b90dcc4fd3271d3"
+  },
+  {
+    "id": "Q110",
+    "zh": "小时奖励函数同一小时触发两次，和函数内部失败重试，去重条件一样吗？",
+    "en": "Does an hourly rewards function triggered twice share the same duplicate check as a retry within one invocation?",
+    "answer": "先比较 calculationRoundId。每次独立 Lambda 调用都生成新 UUID，内部重试才沿用同一轮次号。按该号查汇总时，已完成会中止本次计算，处理中允许继续。两次独立触发即使落在同一小时，也可能各写一轮；要结合个人明细和到账记录确认影响。",
+    "sources": [
+      "mining-rewards"
+    ],
+    "evidenceVersion": "8a398502fbbcb4544d08"
+  },
+  {
+    "id": "Q111",
+    "zh": "北汽重新编辑一项措施时，怎样避免把永久措施附件显示在临时措施下面？",
+    "en": "When a BQMS measure is edited, how are permanent attachments kept separate from temporary ones?",
+    "answer": "先保存或更新措施以取得措施 ID，再按措施分组和该 ID 清理旧关联，并分别批量保存临时和永久附件。回查时既要确认附件属于同一措施，也要核对类别。如果附件本身能下载但出现在错误栏目，应检查关联行的类别与页面提交的分组。",
+    "sources": [
+      "bqms-measure"
+    ],
+    "evidenceVersion": "abf2379bddcd5ac7b6c4"
+  },
+  {
+    "id": "Q112",
+    "zh": "嘉诚团队申请使用一个私有组件时，后端怎样识别重复申请？",
+    "en": "How does Jiacheng recognize a duplicate team request for a private component?",
+    "answer": "组件申请服务先检查组件可见性，团队申请还要带团队 ID。它按团队与所选组件查已有申请，个人申请则按用户与组件查询。通过检查后逐个组件写入申请人、原因和待审批状态，审批时再记录结果、审批人和时间。核对时要先确定申请主体。",
+    "sources": [
+      "jc-permissions"
+    ],
+    "evidenceVersion": "f21a0b90dcc4fd3271d3"
+  },
+  {
+    "id": "Q113",
+    "zh": "小时结算写完奖励明细后失败了，哪些数据会尝试回滚，哪些还要核账？",
+    "en": "If hourly settlement fails after writing reward details, what gets compensated and what still needs reconciliation?",
+    "answer": "失败处理按已到达的阶段标记汇总失败，并用跟踪到的明细 ID 清理已写批次。阶段达到 mining_updated 且有用户列表时，才会尝试清零相关任务的累计收益，清零无法还原以前各轮的累计值。该路径的钱包回滚调用被注释，所以还要核对任务累计与实际钱包流水。",
+    "sources": [
+      "mining-rewards"
+    ],
+    "evidenceVersion": "8a398502fbbcb4544d08"
+  },
+  {
+    "id": "Q114",
+    "zh": "北汽反馈页已经显示“制定措施”，立项页却停在旧阶段，应沿哪条关联查？",
+    "en": "In BQMS, the feedback page shows the measures stage but the project page does not. Which links should be checked?",
+    "answer": "措施保存流程涉及措施记录、关联反馈和立项。传入立项 ID 时服务先检查管理协议，写完措施与附件后，再依关联分别更新反馈和立项的时间线。应从措施对应的立项查到关联反馈，逐一对照两个对象的时间线和页面实际查询的记录。",
+    "sources": [
+      "bqms-measure"
+    ],
+    "evidenceVersion": "abf2379bddcd5ac7b6c4"
+  },
+  {
+    "id": "Q115",
+    "zh": "嘉诚两个窗口同时恢复同一个 AI 改页任务，后端怎样判断哪个恢复请求还能生效？",
+    "en": "When two Jiacheng windows resume the same AI page task, how does the backend decide whether a resume can proceed?",
+    "answer": "服务读取执行记录并核对检查点版本和原模型回合状态。允许恢复时按执行行 ID 与旧 version 条件更新，其他窗口已经更新会形成冲突，需要重新读状态。若原回合仍在运行，或上次画布应用结果尚待核对，恢复流程会阻止再次启动相应操作。",
+    "sources": [
+      "jc-ai-execution"
+    ],
+    "evidenceVersion": "2d5bc283d6b78f8bc328"
+  },
+  {
+    "id": "Q116",
+    "zh": "被邀请人认证后，推荐人的待认证余额下降了。怎样验证这是一次正确的余额转换？",
+    "en": "After an invitee is verified, how can you check that the referrer's drop in unverified balance is correct?",
+    "answer": "按推荐人、被邀请人和任务定位奖励明细，核对尚待认证的那部分金额，再对照 KYC_REWARD_TRANSFER 流水。演算中若转换 15，待认证余额应少 15，可领余额应多 15，总额保持不变。明细标记先保存，重扫会跳过已标记项，因此只看认证标记还无法确认钱包更新成功。",
+    "sources": [
+      "mining-wallet"
+    ],
+    "evidenceVersion": "6a040a2161ab8d2c87c2"
+  },
+  {
+    "id": "Q117",
+    "zh": "北汽 NPS 已经生成案例号，下一位办理人却没有待办，流程可能停在哪一步？",
+    "en": "A BQMS NPS case already has a number, but the next assignee has no task. Where might the workflow still be?",
+    "answer": "发起流程会返回 caseNo 和 processId，并把案例置于 D1。发起者还要办理首个待办，填写 D1 并选择下一节点办理人。可沿案例查实例及当前任务，对照节点和 assignee；若仍在首节点，应先由发起者办理。提交审批时携带该次待办的 taskId。",
+    "sources": [
+      "bqms-nps"
+    ],
+    "evidenceVersion": "3db809faf8a5ed6dae96"
+  },
+  {
+    "id": "Q118",
+    "zh": "嘉诚 AI 改页显示“已完成”，重新打开页面却没有改动，如何区分回执和保存结果？",
+    "en": "Jiacheng's AI page edit shows complete, yet the change is missing after reopening. How would you check the receipt and the save?",
+    "answer": "先看回执是否匹配提案的操作 ID、基准修订与认领令牌，应用后的修订号要高于基准。满足条件说明改动已应用到画布。持久化另走页面保存接口，应检查保存请求的结果，再用同一页面 ID 读取 pageData，核对具体字段是否包含这次修改。",
+    "sources": [
+      "jc-ai-execution"
+    ],
+    "evidenceVersion": "2d5bc283d6b78f8bc328"
+  },
+  {
+    "id": "Q119",
+    "zh": "钱包领取单显示失败，余额看起来却已扣减，为什么不能立刻再领一次？",
+    "en": "A wallet claim is marked failed but the balance appears to have decreased. Why check before retrying?",
+    "answer": "领取服务先建 PENDING 单，钱包服务写待处理流水、保存余额并完成流水，最后上层才更新领取单。中途失败可能留下已扣款、业务单尚未成功的状态。应按领取单关联的轮次查流水与变动前后余额，确认哪一步落库，再决定后续处理。",
+    "sources": [
+      "mining-wallet"
+    ],
+    "evidenceVersion": "6a040a2161ab8d2c87c2"
+  },
+  {
+    "id": "Q120",
+    "zh": "北汽 NPS 两人几乎同时提交同一待办，服务端先用哪个 ID 判断重复，再怎样核对办理人？",
+    "en": "When two users submit the same BQMS NPS task almost simultaneously, how are duplicate submission and assignment checked?",
+    "answer": "服务端以 taskId 为粒度通过 Redis 递增检查并发提交，处理结束在 finally 释放键。进入办理逻辑后仍按 taskId 查 Flowable 当前任务，核对流程定义与当前登录人是否为 assignee，再用流程实例 ID 找到案例。查重与办理资格在两个步骤完成。",
+    "sources": [
+      "bqms-nps"
+    ],
+    "evidenceVersion": "3db809faf8a5ed6dae96"
+  },
+  {
+    "id": "Q121",
+    "zh": "嘉诚生成的 Vue 页面能打开，但跳转目标不对、请求地址也不对，分别查哪些生成输入？",
+    "en": "A generated Jiacheng Vue page renders, but navigation and API calls go to the wrong places. Which inputs would you inspect?",
+    "answer": "导航要对照应用跳转图、修正后的页面跳转关系和生成的项目路由。API 则从当前页配置的数据源生成到对应页面的 API 文件。用同一个页面文件名核对输出，可以分别定位跨页关系和页面取数配置，避免只改生成后的视图而遗漏原始配置。",
+    "sources": [
+      "jc-generator"
+    ],
+    "evidenceVersion": "2030abbf355362264581"
+  },
+  {
+    "id": "Q122",
+    "zh": "奖励任务启动变慢时，哪一次读取会随用户规模增长？怎么把这个判断和实测结论区分开？",
+    "en": "Which read on the reward-task startup path grows with the user base, and what would you measure before blaming it for latency?",
+    "answer": "启动服务会扫描用户数据以计算全局算力，再结合所选合约与机器人求任务参数。可以把扫描耗时与单次任务写入、合约更新耗时分别测量，判断主要延迟来自哪一步。源码能说明读取范围及开销随规模增长的可能性，实际生产耗时仍需测量。",
+    "sources": [
+      "mining-session"
+    ],
+    "evidenceVersion": "d710f14e7dddb520e53d"
+  },
+  {
+    "id": "Q123",
+    "zh": "北汽支援单能查到驳回记录，能否据此确认外部系统已经收到驳回？",
+    "en": "Does a rejection in a BQMS support order's history prove that the external system received it?",
+    "answer": "handle 从 Shiro 会话取得当前用户，在事务中先记认领或驳回历史，再更新主单状态。本地可以按单号核对谁在何时处理及处理意见。外部驳回通知在该处留有待办标记，因此这两条本地记录只支持确认本地办理结果；外部送达需要对应的发送或回执记录。",
+    "sources": [
+      "bqms-support"
+    ],
+    "evidenceVersion": "5908934a8230ba0d7fb4"
+  },
+  {
+    "id": "Q124",
+    "zh": "嘉诚流水线记录写着 builded，为什么还要查外部构建结果？部署结果又看哪里？",
+    "en": "Why check the external build result when a Jiacheng pipeline row says builded, and where is deployment tracked?",
+    "answer": "构建轮询在成功和失败终态都会尝试写 builded。应按 pipelineId 查外部 SUCCESS 或 FAILURE，再对照项目的 BUILDED 或 BUILD_FAILED。若关心部署是否完成，要另按 applyId 查发布日志和目标环境状态。发布请求受理时项目进入 DEPLOYING，尚不能据此确认交付完成。",
+    "sources": [
+      "jc-generator"
+    ],
+    "evidenceVersion": "2030abbf355362264581"
+  },
+  {
+    "id": "Q125",
+    "zh": "设计器为什么会漏掉表格单元格里的输入框？怎样验证遍历完整？",
+    "en": "Why might a tree walk miss an input inside a table cell, and how would you test it?",
+    "answer": "页面顶层从 children 进入，但容器的子节点不都挂在同一个字段。Flex 直接遍历 children，栅格与标签页遍历 columns 中各列的 children，表格还要逐层经过 trs、tds。字段面板漏控件时，我会放一个“标签页内嵌表格、单元格再放输入框”的样例，分别检验画布渲染和字段索引是否都能找到该 ID。",
+    "sources": [
+      "jc-tree"
+    ],
+    "evidenceVersion": "cfc5b1319d6d9bb14db2"
+  },
+  {
+    "id": "Q126",
+    "zh": "复制一组嵌套控件时，只换最外层 ID 会留下什么问题？",
+    "en": "When cloning nested controls, what goes wrong if only the outer ID changes?",
+    "answer": "两个容器会有不同 ID，但内部控件仍可能共用身份和字段名。重建标识的方法递归访问整棵子树，按 type 生成新 ID，有 model 的节点同步使用新 ID。复制后应分别修改两个输入框，核对字段表；涉及旧 ID 的联动引用需要另外核查，重设标识这一步本身只处理 id 和 model。",
+    "sources": [
+      "jc-tree"
+    ],
+    "evidenceVersion": "cfc5b1319d6d9bb14db2"
+  },
+  {
+    "id": "Q127",
+    "zh": "编辑器为何同时维护字段名到值、组件 ID 到字段名两张映射？",
+    "en": "Why does the editor maintain both a field-value map and an ID-to-model map?",
+    "answer": "表达式拿到的是字段名，resetEditorFieldMap 用 model 作键，保存读取该控件动态值的结果。保存页面时 resetIdToModelMap 从控件 ID 建到 model 的映射，供按控件身份查字段。改字段名后可分别检查表达式能否读到新值、保存配置是否仍留旧映射。这两个现象对应不同的重建入口。",
+    "sources": [
+      "jc-tree"
+    ],
+    "evidenceVersion": "cfc5b1319d6d9bb14db2"
+  },
+  {
+    "id": "Q128",
+    "zh": "自定义控件把值绑在嵌套属性上，设计器怎样把编辑结果写回原位置？",
+    "en": "How does a custom control edit a value bound to a nested property?",
+    "answer": "LayoutItem 遍历 dynamicKeys，把点分路径拆开读取对应属性。字符串值先进行模板转换，再放进传给控件的动态属性；同时为该路径绑定 update 事件，回写同一层级。若面板改值后只短暂生效，可以先比对控件发出的事件名与配置路径，再看原始 props 的嵌套字段。",
+    "sources": [
+      "jc-tree"
+    ],
+    "evidenceVersion": "cfc5b1319d6d9bb14db2"
+  },
+  {
+    "id": "Q129",
+    "zh": "两层循环里的控件怎样取得当前行，而不会误读页面级字段？",
+    "en": "How does a nested loop read its current row rather than a page-level field?",
+    "answer": "循环布局将 rootData 作为上下文传下去。遇到以 $_loop 开头的 modelValue 时，LayoutItem 从父级 rootData 取相应字段；字符串数据源经求值后还要得到数组，才能作为循环列表。排查时用两行不同的数据，同时核对传入上下文、字段路径和求值类型。",
+    "sources": [
+      "jc-tree"
+    ],
+    "evidenceVersion": "cfc5b1319d6d9bb14db2"
+  },
+  {
+    "id": "Q130",
+    "zh": "按钮依次配置“发请求”和“提示成功”，第二个动作一定等请求结束吗？",
+    "en": "If a button requests data and then shows a success message, does the second action wait for the request?",
+    "answer": "eventComputed 把同一事件的动作转成函数数组，触发时用 forEach 依次调用，并未逐个 await。同步调用顺序能保证，网络请求的完成顺序要另行处理。若提示必须表示请求成功，应核对它是否绑定到请求成功后的处理，而不是仅看面板里两个动作的排列。",
+    "sources": [
+      "jc-events"
+    ],
+    "evidenceVersion": "fb3a550c6e8f9c3c0f51"
+  },
+  {
+    "id": "Q131",
+    "zh": "两个按钮都有点击事件，目标弹窗怎样只响应其中一个？",
+    "en": "How can a dialog react to one button when two buttons both emit clicks?",
+    "answer": "事件名称由前缀和类型组成，源组件发出时携带自己的 ID。目标订阅该事件，回调将收到的 ID 与联动配置的源 ID 比较，匹配后才执行动作。弹窗由错误按钮触发时，要一起检查事件类型和源 ID，组件显示名不足以定位联动对象。",
+    "sources": [
+      "jc-events"
+    ],
+    "evidenceVersion": "fb3a550c6e8f9c3c0f51"
+  },
+  {
+    "id": "Q132",
+    "zh": "反复编辑同一条联动后，怎样避免一次点击执行好几遍？",
+    "en": "How does editing a linkage repeatedly avoid accumulating duplicate callbacks?",
+    "answer": "配置变化时先按记录的事件名和回调引用解除旧订阅，再为当前联动注册监听。同一事件和源 ID 已有回调时也会先解除；组件卸载前统一清理。检验时可以连续修改目标动作三次，再点击一次源控件，观察是否只触发最后的配置。",
+    "sources": [
+      "jc-events"
+    ],
+    "evidenceVersion": "fb3a550c6e8f9c3c0f51"
+  },
+  {
+    "id": "Q133",
+    "zh": "悬停变色时恰好触发自动保存，怎样避免把临时颜色存进页面？",
+    "en": "How does the editor avoid saving a temporary hover color?",
+    "answer": "编辑器合并同一悬停事件的样式动作，重复的属性用后面的值覆盖。鼠标进入时暂停自动保存，深拷贝旧样式再执行动作；移出时恢复旧样式中的属性并重新启用自动保存。验证要同时看悬停效果、离开后的画布，以及最终持久化的样式。",
+    "sources": [
+      "jc-events"
+    ],
+    "evidenceVersion": "fb3a550c6e8f9c3c0f51"
+  },
+  {
+    "id": "Q134",
+    "zh": "旧页面里同名的页面变量和控件字段，预览表达式优先读哪一个？",
+    "en": "How does preview resolve an unqualified name shared by a page variable and a control field?",
+    "answer": "解析器先识别 store、API、URL 等显式来源。对于未限定的名称，它先查页面变量池以兼容旧数据，再尝试 editorFieldMap 的字段值。遇到输入框已经变化但文字仍显示旧值时，可给页面变量和控件设置不同样例值，核对命中的来源，必要时消除命名冲突。",
+    "sources": [
+      "jc-events"
+    ],
+    "evidenceVersion": "fb3a550c6e8f9c3c0f51"
+  },
+  {
+    "id": "Q135",
+    "zh": "连续输入十个字符，为何点一次撤销可能退回多个字符？",
+    "en": "Why can one undo remove several characters typed in quick succession?",
+    "answer": "普通快照用时间窗口合并密集编辑。距上次入栈不足 100 毫秒时，只替换 currentRecord 的序列化内容；超过窗口才把上一份当前记录压入历史。可用同一段文字做连续输入和停顿输入两组对照，观察撤销的粒度。该窗口作用在编辑快照层。",
+    "sources": [
+      "jc-history"
+    ],
+    "evidenceVersion": "b0edb22beb90235ee072"
+  },
+  {
+    "id": "Q136",
+    "zh": "撤销之后还能重做；为什么此时开始新的编辑通常应清理重做记录？",
+    "en": "Why should starting a new edit after undo normally discard redo history?",
+    "answer": "撤销从 recordList 弹出前一状态，并把现有 currentRecord 放进 redoList；重做则从 redoList 读回。正常生成新的历史分支时，Snapshot.push 会清空重做栈。可用 A 到 B、退回 A、再改为 C 的序列检验，继续重做不应把已经放弃的 B 接回新分支。",
+    "sources": [
+      "jc-history"
+    ],
+    "evidenceVersion": "b0edb22beb90235ee072"
+  },
+  {
+    "id": "Q137",
+    "zh": "AI 一次新增五个控件，怎样做到一次撤销就退回修改之前？",
+    "en": "How can a single undo revert five controls added by one AI proposal?",
+    "answer": "AI 路径把整份修改前页面和修改后页面作为一次事务交给快照层。它去重后保存前态，以后态作为当前记录，清空重做栈并重置合并时间。这样紧接着的人工编辑能单独形成历史。可在应用一组修改后先手改一个值，再逐次撤销检查两个边界。",
+    "sources": [
+      "jc-history"
+    ],
+    "evidenceVersion": "b0edb22beb90235ee072"
+  },
+  {
+    "id": "Q138",
+    "zh": "仓库注释说最多保留 30 条历史。普通编辑和 AI 修改都真的做到吗？",
+    "en": "Does the thirty-snapshot cap actually hold for ordinary edits and AI transactions?",
+    "answer": "需要分别看两个分支。普通 push 超过 30 条时调用无参数 unshift，JavaScript 不会因此移除最旧记录；AI 事务快照分支使用 shift。验证普通分支要让三十多次编辑跨过合并窗口，再检查长度；改进时可在两条路径复用裁剪逻辑，并保留撤销顺序测试。",
+    "sources": [
+      "jc-history"
+    ],
+    "evidenceVersion": "b0edb22beb90235ee072"
+  },
+  {
+    "id": "Q139",
+    "zh": "输入停止三秒，是否就能保证最后一次改动自动保存？",
+    "en": "Does pausing for three seconds guarantee that the last edit was autosaved?",
+    "answer": "自动保存入口检查页面 ID、配置校验、距上次保存的时间和 pending。三秒内或已有请求时，本次调用直接返回，该判断没有为这次跳过的内容安排尾部补发。排查应观察最后一次网络请求的载荷与保存状态；需要保证最后一笔时，可以设计待保存标记和请求完成后的补写。",
+    "sources": [
+      "jc-history"
+    ],
+    "evidenceVersion": "b0edb22beb90235ee072"
+  },
+  {
+    "id": "Q140",
+    "zh": "为什么页面保存前要深拷贝数据，再把 API 的 response 清空？",
+    "en": "Why clone the page and clear API responses before persisting it?",
+    "answer": "预览用的 API 返回值属于当前调试会话，页面定义只需要数据源配置。保存逻辑克隆 pageData，在副本里将各 API 的 response 设为 null，再提交。这样保存时能剔除临时数据，同时保留编辑器此刻的预览结果。核对时应比较内存对象与发出的请求体。",
+    "sources": [
+      "jc-save-input"
+    ],
+    "evidenceVersion": "ac753567d86357b7464a"
+  },
+  {
+    "id": "Q141",
+    "zh": "如果菜单还有二三级子菜单，页面怎样收集完整的引用页面列表？",
+    "en": "How are page references collected from menus with several levels of children?",
+    "answer": "保存前先收集菜单组件，递归访问每个菜单项的 path 和 children，将路径展开，再用 Set 去重写回 config.referencePages。若嵌套页面在后续装配中缺失，先核对菜单树里的路径，再核对保存请求内的引用数组；同一页被两个菜单引用只应留下一个路径值。",
+    "sources": [
+      "jc-save-input"
+    ],
+    "evidenceVersion": "ac753567d86357b7464a"
+  },
+  {
+    "id": "Q142",
+    "zh": "缩略图上传失败时，页面配置也一定没保存吗？",
+    "en": "If uploading a preview thumbnail fails, does saving the page configuration fail too?",
+    "answer": "保存参数先携带已有 previewUrl。启用截图时，画布生成图片并上传，成功拿到 URL 才替换它；上传失败的 catch 仍调用 savePageAPI。判断用户内容是否丢失要看页面更新请求和重读结果，旧缩略图只能说明预览资源可能没更新。",
+    "sources": [
+      "jc-save-input"
+    ],
+    "evidenceVersion": "ac753567d86357b7464a"
+  },
+  {
+    "id": "Q143",
+    "zh": "按标签和所属应用同时筛选页面，服务端取并集还是交集？",
+    "en": "How does the backend combine tag and project filters when listing pages?",
+    "answer": "PageService 分别从标签关联取得资源 ID、从项目关联取得页面 ID，再交给 SQL 服务。查询构造器将标签集合放入 where，将项目集合通过 andWhere 接上。因此两个条件同时传入时页面必须同时命中。排查空列表应分别核对两组 ID 和它们的交集。",
+    "sources": [
+      "jc-save-input"
+    ],
+    "evidenceVersion": "ac753567d86357b7464a"
+  },
+  {
+    "id": "Q144",
+    "zh": "为什么页面列表能分页显示缩略图，却还得另请求一次才能编辑？",
+    "en": "Why does a paginated list show thumbnails but still require a detail request to edit a page?",
+    "answer": "列表根据页码和条数计算 offset，按更新时间倒序执行 getManyAndCount。投影包含 ID、名称、路径、预览地址等摘要字段，未选择完整 pageData。打开编辑器时要按 ID 查详情。调试时先核对列表选择的 ID，再检查详情返回的组件树，避免把摘要当完整页面。",
+    "sources": [
+      "jc-save-input"
+    ],
+    "evidenceVersion": "ac753567d86357b7464a"
+  },
+  {
+    "id": "Q145",
+    "zh": "装配画布为什么不接受随意落在空白处的边？能否据此认为整张图无环？",
+    "en": "What prevents a dangling edge in the assembly graph, and does this make the graph acyclic?",
+    "answer": "X6 连接配置关闭 allowBlank 和 allowLoop，validateConnection 还要求目标存在可连接端口。这些约束分别覆盖悬空和节点自连。A 连 B、B 再连 A 属于跨节点环，单靠这些条件无法断言全图无环。若业务要求无环，应单独验证图的可达关系。",
+    "sources": [
+      "jc-assembly-graph"
+    ],
+    "evidenceVersion": "893acba873005cfde53b"
+  },
+  {
+    "id": "Q146",
+    "zh": "两个按钮都能跳到别页时，为什么画一条边还要让人手选具体动作？",
+    "en": "Why does the assembly editor ask for a choice when a source page has two navigation actions?",
+    "answer": "连线能确定源页和目标页，却没有携带用户希望修改哪一个按钮。连接回调从源页取出内部跳转动作，只有一个候选时直接把目标 path 写入 internalURL，多个候选时提示手工设置。用一页两个按钮分别跳向不同页面就能复现这种歧义。",
+    "sources": [
+      "jc-assembly-graph"
+    ],
+    "evidenceVersion": "893acba873005cfde53b"
+  },
+  {
+    "id": "Q147",
+    "zh": "从装配图删除页面节点时，除了移除图形还要清哪些状态？",
+    "en": "What state must be cleaned up when removing a page node from the assembly diagram?",
+    "answer": "删除节点的分支会清理节点到页面、页面 ID 到数据的映射，移除按路径保存的跳转信息，再从 children 和当前路径列表剔除页面，最后移除节点并通知选择变化。只删除图形可能在下次保存时仍带上旧页。可以检查重新加载的节点和保存载荷中的 pageIds。",
+    "sources": [
+      "jc-assembly-graph"
+    ],
+    "evidenceVersion": "893acba873005cfde53b"
+  },
+  {
+    "id": "Q148",
+    "zh": "为什么装配数据同时保存 pageIds 和按 path 建的跳转表？",
+    "en": "Why does an assembly save both page IDs and a path-keyed navigation map?",
+    "answer": "pageIds 表示此次选入了哪些页面，flowChartData 保留 X6 图形信息。页面复制进应用后 ID 会重设，所以 pageLinkDataMap 按页面 path 关联每页的跳转动作。排查图能恢复而导出跳转错误时，应检查保存图形以外的路径键和动作配置。",
+    "sources": [
+      "jc-assembly-graph"
+    ],
+    "evidenceVersion": "893acba873005cfde53b"
+  },
+  {
+    "id": "Q149",
+    "zh": "两个子页位于同一页面容器时，导出代码怎样补上父级路径？",
+    "en": "How does export add the parent prefix when two linked pages share a page container?",
+    "answer": "跳转修正函数先识别内部链接，再遍历其他页面，查找 referencePages 同时含当前页与目的页的容器。命中后把容器路径加在目标 URL 前并结束查找。若导出后少一级路径，可沿目的 URL、源页面 path、容器引用数组逐项对照。",
+    "sources": [
+      "jc-assembly-graph"
+    ],
+    "evidenceVersion": "893acba873005cfde53b"
+  },
+  {
+    "id": "Q150",
+    "zh": "自定义组件在本地能运行，为什么上传时仍可能被判为目录结构错误？",
+    "en": "Why can a locally working custom component be rejected because of its package layout?",
+    "answer": "后端检查解压后的实际文件列表，根目录需有 bundle.mjs、componentSchema.js、attrPanelSchema.js，还要有 Component 目录及其中的内容。发布包外多套一层文件夹，就可能使这些相对路径对不上。检查交付件应直接列出压缩包目录，而不仅是运行开发服务器。",
+    "sources": [
+      "jc-component-release"
+    ],
+    "evidenceVersion": "dc24d7d455e65fba37b2"
+  },
+  {
+    "id": "Q151",
+    "zh": "两个团队成员上传相同 type 的控件，服务怎样区分更新与名称冲突？",
+    "en": "How does the service distinguish updating one's component from colliding with someone else's type?",
+    "answer": "上传检查并行查询当前用户名下是否有该 type、全局是否已注册，以及当前用户的组件是否已废弃。已废弃需先恢复；全局存在但不归当前用户时拒绝。正常更新沿已有用户与类型继续走版本发布，组件的显示名称不会替代 type 参与这些判断。",
+    "sources": [
+      "jc-component-release"
+    ],
+    "evidenceVersion": "dc24d7d455e65fba37b2"
+  },
+  {
+    "id": "Q152",
+    "zh": "只改数据库的组件版本号，为什么可能让编辑器加载到不一致的资源？",
+    "en": "Why might changing only the component version in the database leave the editor with inconsistent assets?",
+    "answer": "首次发布使用 1.0.0，更新取已有版本并递增补丁位。服务同时把新版本写入 componentSchema，按 type 和版本形成文件路径，再更新数据库元数据。核对一次升级应对比包内声明、对象存储前缀、本地版本目录及数据库版本，四处共同确定实际加载的资源。",
+    "sources": [
+      "jc-component-release"
+    ],
+    "evidenceVersion": "dc24d7d455e65fba37b2"
+  },
+  {
+    "id": "Q153",
+    "zh": "同一次发布既写 MinIO 又写数据库，中途失败后该从哪里判断做到哪一步？",
+    "en": "How can you tell how far a component release got if it failed between object storage and database writes?",
+    "answer": "服务递归列出临时文件，等待各上传任务完成，然后移动临时目录至版本目录，最后创建或更新组件记录并标为已发布。上传一部分失败时可能有对象已写入，数据库仍是旧记录。用相同 type 与版本依次核对对象、目录和数据库，再决定清理或重发。",
+    "sources": [
+      "jc-component-release"
+    ],
+    "evidenceVersion": "dc24d7d455e65fba37b2"
+  },
+  {
+    "id": "Q154",
+    "zh": "一个组件能在设计器里使用，审核快照如何判断能否纳入 AI 可用目录？",
+    "en": "How does the review snapshot decide whether a custom component is eligible for the AI catalog?",
+    "answer": "快照要求组件已经审批、未废弃，并具备类型和明确版本。它还把 componentSchema 和 attrPanelSchema 的序列化内容计算 SHA-256 摘要，便于对照审核时的配置。可用状态来自审批与版本条件，摘要用于识别内容变化，单有一个摘要无法证明已获批准。",
+    "sources": [
+      "jc-component-release"
+    ],
+    "evidenceVersion": "dc24d7d455e65fba37b2"
+  },
+  {
+    "id": "Q155",
+    "zh": "同一控件同时提供普通实现和 H5 实现，导出时如何避免两个文件冲突？",
+    "en": "How does export avoid shipping conflicting desktop and H5 files for the same component?",
+    "answer": "PC 导出直接过滤带 $H5 的文件。移动端先收集带标记文件的前缀，再过滤匹配前缀的普通实现，并在目标文件名中去掉 $H5。因此生成项目可以按统一文件名引用组件。核对时要同时检查筛选前的源文件列表和 ZIP 内最终路径。",
+    "sources": [
+      "jc-codegen-detail"
+    ],
+    "evidenceVersion": "92a829ef388b77fe5c7a"
+  },
+  {
+    "id": "Q156",
+    "zh": "为什么同一页面有的属性导出成普通值，有的会生成 Vue computed？",
+    "en": "How does the generator decide whether a property should be emitted as ordinary data or a computed value?",
+    "answer": "splitPageData 查找模板表达式，把命中的字符串以及含表达式值的对象分入计算数据，其余归入普通数据。标量表达式生成 computed getter，并把识别到的字段转换到生成项目的变量上下文。若导出后某个标签不再跟随输入变化，先检查原属性是否被分类为计算数据。",
+    "sources": [
+      "jc-codegen-detail"
+    ],
+    "evidenceVersion": "92a829ef388b77fe5c7a"
+  },
+  {
+    "id": "Q157",
+    "zh": "一个对象属性既有常量又有动态字段，生成器怎样兼顾读写？",
+    "en": "How does generated code preserve both writable state and computed fields inside an object property?",
+    "answer": "对象分支生成辅助 ref，常量字段用原值初始化，动态字段在 computed 的 getter 内按表达式刷新，再返回辅助对象。setter 接收整对象替换辅助 ref 的值。测试时既要改变表达式依赖，也要触发组件的整对象赋值，观察常量与动态字段各自的结果。",
+    "sources": [
+      "jc-codegen-detail"
+    ],
+    "evidenceVersion": "92a829ef388b77fe5c7a"
+  },
+  {
+    "id": "Q158",
+    "zh": "页面公共请求头与某个 API 定义了同名头，导出代码最终使用哪一个？",
+    "en": "Which header wins when page-wide and endpoint-specific headers use the same key in an exported app?",
+    "answer": "apiCodeGenerator 将接口头先展开，再展开公共头；同名键因此取后写入的公共值。生成的请求函数会在调用时把对应值交给表达式求值。排查可给两处填不同样例值，先看生成文件中的头配置，再看运行时的实际请求，避免只依据面板位置推断优先级。",
+    "sources": [
+      "jc-codegen-detail"
+    ],
+    "evidenceVersion": "92a829ef388b77fe5c7a"
+  },
+  {
+    "id": "Q159",
+    "zh": "导出路由时，怎样避免一个嵌套页面同时被注册成顶级路由？",
+    "en": "How does the router generator avoid registering a nested route group twice at the top level?",
+    "answer": "生成器先遍历页面，找到 routeLevelData 中同 path 的配置就跳过该页的普通顶级项，再由层级配置生成路由组及 children。页面资源通过 fileName 组成懒加载路径，匹配地址则使用 path。应核对层级输入与生成路由树，单查 views 目录无法判断路由层级是否正确。",
+    "sources": [
+      "jc-codegen-detail"
+    ],
+    "evidenceVersion": "92a829ef388b77fe5c7a"
+  },
+  {
+    "id": "Q160",
+    "zh": "批量删页面时有一页不属于当前用户，为什么要在清理关系之前检查整批？",
+    "en": "Why check the entire selection before removing page relationships in a bulk delete?",
+    "answer": "PageService 先以当前用户和所选 ID 查询可处理记录数，只有数量等于传入 ID 数量才继续，随后依次清标签关系、项目关系和页面记录。数量不符直接返回权限错误。判断这条路径的可靠性还需区分前置授权检查与多次写入是否共享数据库事务。",
+    "sources": [
+      "jc-service-relations"
+    ],
+    "evidenceVersion": "30a54b856865ffb65e22"
+  },
+  {
+    "id": "Q161",
+    "zh": "页面从团队 A 移到团队 B 时，服务端怎样判断这次转移可以执行？",
+    "en": "How does the backend decide whether to transfer a page from team A to team B?",
+    "answer": "transferPage 从请求取得当前用户，按用户及来源团队查询队长身份，再检查目标团队存在，两项通过后才执行页面转移。排查失败时可先区分来源团队身份问题与目标团队缺失，再核对页面的团队归属。界面能选到目标团队只覆盖了输入环节。",
+    "sources": [
+      "jc-service-relations"
+    ],
+    "evidenceVersion": "30a54b856865ffb65e22"
+  },
+  {
+    "id": "Q162",
+    "zh": "删除项目角色时要同时处理哪三类记录？怎样验证清理完整？",
+    "en": "Which three sets of records are affected when deleting a project role, and how would you verify cleanup?",
+    "answer": "服务用 Promise.all 等待角色本身、角色与用户关联、角色与权限关联三项删除。完整性检查应按同一 roleId 查询这三处，尤其要检查成员与权限列表是否残留。并发等待能汇合结果，单看这一层无法推导出失败时三项一定共同回滚。",
+    "sources": [
+      "jc-service-relations"
+    ],
+    "evidenceVersion": "30a54b856865ffb65e22"
+  },
+  {
+    "id": "Q163",
+    "zh": "删除一个权限目录前为什么要先看子节点，再删角色关联？",
+    "en": "Why check for child nodes before removing a permission and its role links?",
+    "answer": "权限树用父 ID 组织节点。服务先查询是否存在以该 ID 为父的权限，有子节点直接拒绝；可删时先按权限 ID 清角色关联，再删权限本体。可用带子项的目录和无子项的叶节点分别验证，并在删除叶节点后回查角色权限列表。",
+    "sources": [
+      "jc-service-relations"
+    ],
+    "evidenceVersion": "30a54b856865ffb65e22"
+  },
+  {
+    "id": "Q164",
+    "zh": "批量绑定三个成员时，接口成功是否意味着三条角色成员关系都已写完？",
+    "en": "Does success from a three-member role assignment mean all three links have been written?",
+    "answer": "该方法先按角色删除旧关系，为输入成员各自发起保存，最后等待 Promise.any。只要一项成功就可能返回，其余写入仍可能进行或失败。核查时应对照完整成员列表。若要求整批替换成功，可讨论使用同一数据库事务、等待全部写入并在失败时回滚，这是改进设计。",
+    "sources": [
+      "jc-service-relations"
+    ],
+    "evidenceVersion": "30a54b856865ffb65e22"
+  },
+  {
+    "id": "Q165",
+    "zh": "模型输出差了一个必需字段，平台何时值得再调一次模型修复格式？",
+    "en": "When does the proposal parser spend one additional model call on format repair?",
+    "answer": "解析器先解码，得到合法候选就直接返回。不可重试的问题立即报错；可修复的问题会连同结构错误交给修复器，再对修复输出重新解码。第二次仍不符合协议就结束，成功则记录 repaired 及可用的修复用量。一次格式修复成功仅说明候选能进入后续业务检查。",
+    "sources": [
+      "jc-ai-commit"
+    ],
+    "evidenceVersion": "78ad3f7bc17c9a3b661d"
+  },
+  {
+    "id": "Q166",
+    "zh": "整页生成的 Flex 根节点比画布还宽，提交前会不会把所有控件统一缩小？",
+    "en": "How does the editor fit an oversized generated root without resizing every existing control?",
+    "answer": "仅在提案包含 replace_page_children 且有视口尺寸时，才检查草稿中新页面的 Flex 根节点。仅对超过可用尺寸的固定像素宽或高改为 100%，分别判断两个方向。局部编辑保留原几何配置。可用同尺寸的整页替换和局部修改做对照。",
+    "sources": [
+      "jc-ai-commit"
+    ],
+    "evidenceVersion": "78ad3f7bc17c9a3b661d"
+  },
+  {
+    "id": "Q167",
+    "zh": "AI 只改一个按钮，但老页面本来就有布局问题，怎样判断新改动造成了回归？",
+    "en": "How does visual checking distinguish a new regression from an existing layout issue on a local AI edit?",
+    "answer": "对触发模板渲染检查的页面，编辑器先测候选。若属于局部修改，再以相同视口测原页面，把两份报告交给 retainRenderRegressions 筛选回归。整页替换直接使用候选报告。这样可以解释为什么同一个旧布局问题在两类编辑中的判定可能不同。",
+    "sources": [
+      "jc-ai-commit"
+    ],
+    "evidenceVersion": "78ad3f7bc17c9a3b661d"
+  },
+  {
+    "id": "Q168",
+    "zh": "AI 渲染检查期间拖动窗口大小，过期的测量报告会怎样处理？",
+    "en": "What happens to an AI render-quality report if the viewport changes during measurement?",
+    "answer": "编辑器记录测量时的视口，并在结果返回后重新取尺寸，还会核对报告里的候选摘要。尺寸变化或摘要不匹配就重测，局部修改还要在基线测量后再次检查。最多尝试三轮，尺寸持续变化则要求停止调整并重试，避免旧视口的报告批准新画布。",
+    "sources": [
+      "jc-ai-commit"
+    ],
+    "evidenceVersion": "78ad3f7bc17c9a3b661d"
+  },
+  {
+    "id": "Q169",
+    "zh": "草稿已经换进画布，但写撤销历史失败，怎样避免用户留在半完成状态？",
+    "en": "What happens if an AI draft replaces the canvas state but recording undo history fails?",
+    "answer": "提交前保留旧 children 与 config。事务内替换为草稿，同步派生状态并等待界面刷新，再记录前后快照。记录失败进入 catch，恢复两个旧引用、重建派生状态并再次刷新。只有成功退出这一流程才登记操作 ID 并递增修订号。",
+    "sources": [
+      "jc-ai-commit"
+    ],
+    "evidenceVersion": "78ad3f7bc17c9a3b661d"
+  },
+  {
+    "id": "Q170",
+    "zh": "运行管理器怎样限制同一用户同时发起两次 AI 页面任务？这个限制覆盖几台机器？",
+    "en": "How does the run manager limit simultaneous page runs per user, and how far does that limit extend?",
+    "answer": "open 检查用户标识和 activeRunByUser，再建立 runId 到活动任务、userId 到 runId 两份 Map。第二次发起时若用户已有活动任务就返回冲突。这里的索引位于当前进程内；讨论多实例互斥时，要另找共享存储或协调逻辑的依据。",
+    "sources": [
+      "jc-ai-runtime"
+    ],
+    "evidenceVersion": "dd3bf98ccfdd70e90f3d"
+  },
+  {
+    "id": "Q171",
+    "zh": "用户停止生成和服务端清理任务是同一步吗？为什么要清定时器？",
+    "en": "How do cancelling and closing a run differ, and why clear its timer?",
+    "answer": "cancel 对找到的运行触发 AbortController，传入用户时还会核对归属；超时也通过同一控制器传播取消信号。close 清定时器、删除 runId 映射，并确认用户索引仍指向该运行才移除它。这样旧任务收尾时能避免误删用户后来关联的运行。",
+    "sources": [
+      "jc-ai-runtime"
+    ],
+    "evidenceVersion": "dd3bf98ccfdd70e90f3d"
+  },
+  {
+    "id": "Q172",
+    "zh": "同一个 AI 操作号在两个页面出现，会被当成重复应用吗？",
+    "en": "Does the same AI operation ID on two different pages count as duplicate application?",
+    "answer": "claimOperation 用用户、页面和操作 ID 拼成组合键，先按时间清理旧记录，再检查当前键。三项都相同且仍被保留才会被判重复。记录保存在进程内的 Map，保留窗口为 24 小时；跨页面、进程重启及多实例要分别判断。",
+    "sources": [
+      "jc-ai-runtime"
+    ],
+    "evidenceVersion": "dd3bf98ccfdd70e90f3d"
+  },
+  {
+    "id": "Q173",
+    "zh": "面试官问“一次 AI 运行慢在哪”，现有审计能回答到什么粒度？",
+    "en": "What can the existing audit record tell you about a slow AI page-building run?",
+    "answer": "运行审计按 runId 记录模型、总耗时、输入输出 token、结果码，以及操作总数与各类型数量。可先按模型和操作规模比较慢样本，判断值得继续调查的方向。这个运行级记录没有单独给出每个阶段的耗时，无法凭总时长确定慢在生成、校验还是渲染。",
+    "sources": [
+      "jc-ai-runtime"
+    ],
+    "evidenceVersion": "dd3bf98ccfdd70e90f3d"
+  },
+  {
+    "id": "Q174",
+    "zh": "同一类 AI 设计规则报错怎样跨版本排查，又如何控制审计记录大小？",
+    "en": "How can design-rule failures be compared across versions without producing unbounded audit entries?",
+    "answer": "审计的可选设计摘要记录模式、配置档标识和版本、设计目录版本、阶段及规则 ID。先按同一版本与阶段比较结果码，再观察具体规则是否反复出现。写入时规则列表只截取前 20 项，所以审计适合定位批次和规则族，完整问题明细还应查对应检查报告。",
+    "sources": [
+      "jc-ai-runtime"
+    ],
+    "evidenceVersion": "dd3bf98ccfdd70e90f3d"
+  }
+]

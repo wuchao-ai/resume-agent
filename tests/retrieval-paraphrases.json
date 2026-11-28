@@ -1,0 +1,12 @@
+[
+ ["上游只回了一半内容怎么办？","quality-gateway"],
+ ["The provider stops mid-sentence without signalling completion. What happens?","quality-gateway"],
+ ["调用已经花钱了却没拿到账单，余额怎么办？","quality-budget"],
+ ["A background job owner disappears. Who can take over its work?","quality-execution"],
+ ["把搭好的页面关掉再打开，原先的布局是怎么找回来的？","low-code-save"],
+ ["Different carriers send back incompatible insurance fields. How are these reconciled?","insurance-api"],
+ ["电脑上的界面怎么跟本地进程互通？","yansu-go"],
+ ["想在地图上看到车之前走过哪条路，做过这块吗？","logistics-tms"],
+ ["What connected the accounting screens to the business data?","erp-java"],
+ ["手机端的小程序是怎样把数据写进库的？","logistics-mobile"]
+]

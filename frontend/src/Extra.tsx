@@ -1,41 +1,4 @@
 import React, { useState } from "react";
-export function Demo({ en }: { en: boolean }) {
-  const [step, setStep] = useState(0);
-  const labels = en
-    ? ["Submit", "Claim", "Renew", "Complete"]
-    : ["提交", "领取", "续租", "完成"];
-  const copy = en
-    ? [
-        "The API accepts a task and stores its initial state.",
-        "The Python worker claims the task under a lease.",
-        "A heartbeat extends the lease while execution continues.",
-        "The worker persists the outcome and final state.",
-      ]
-    : [
-        "控制台发起任务，API 受理并持久化初始状态。",
-        "Python Worker 领取任务，取得有期限的执行租约。",
-        "执行中的 Worker 发送心跳并续租，便于区分正常执行和失联。",
-        "Worker 将结果写入持久存储，记录终态供控制台查询。",
-      ];
-  return (
-    <details className="demo">
-      <summary>
-        {en ? "Explore a simulated task" : "查看任务执行演示"} →
-      </summary>
-      <small>
-        {en ? "Simulated example · No quota used" : "模拟样例 · 查看不消耗次数"}
-      </small>
-      <div>
-        {labels.map((s, i) => (
-          <button key={s} aria-pressed={i === step} onClick={() => setStep(i)}>
-            {s}
-          </button>
-        ))}
-      </div>
-      <p>{copy[step]}</p>
-    </details>
-  );
-}
 type Row = {
   id: string;
   at: number;

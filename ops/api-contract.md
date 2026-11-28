@@ -1,11 +1,11 @@
 # 同源 API 契约
-GET api/session 返回签名 HttpOnly Cookie 及 remaining。所有 POST 聊天请求复用此 Cookie。
+GET api/session 返回签名 HttpOnly Cookie 及当前访客的 limit、remaining。所有 POST 聊天请求复用此 Cookie。
 
 POST api/chat 接收 UUID id、text、lang（zh/en）、history 及 mode（chat/jd）。请求进入事务后同一 UUID 不可再次调用模型。成功响应采用 text/event-stream：
 ```
 data: {"type":"delta","text":"任务由 Worker 领取。"}
 
-data: {"type":"done","remaining":19,"sources":["质量 AI 平台 · 任务执行"],"projects":["quality-ai"]}
+data: {"type":"done","limit":20,"remaining":19,"sources":["质量 AI 平台 · 任务执行"],"projects":["quality-ai"]}
 ```
 上游未完成时终态为 truncated 或 error。请求尚未受理时返回 JSON error；未登录会话为 401，次数或月预算耗尽为 429，相同请求已受理为 409。客户端重新拉取服务端余额。模型不可用时展示故障状态。
 

@@ -1,0 +1,47 @@
+import json
+import unittest
+from pathlib import Path
+
+from backend.search import retrieve
+
+
+class ProjectKnowledge(unittest.TestCase):
+    def test_technical_followups_and_project_changes(self):
+        previous = []
+        for question, project, source in (
+            ("copy-mining-app 每小时奖励池如何结算？", "mining", "mining-rewards"),
+            ("这个项目领取钱包余额怎么追查流水？", "mining", "mining-wallet"),
+            ("换到北汽质量改进，措施附件和时间线怎么写？", "bqms", "bqms-measure"),
+            ("这里的 NPS 如何阻止重复办理待办？", "bqms", "bqms-nps"),
+            ("嘉诚怎么把多页面跳转和数据源导出为 Vue 工程？", "low-code", "jc-generator"),
+            ("这个项目怎样分配菜单和按钮权限？", "low-code", "jc-permissions"),
+        ):
+            with self.subTest(question=question):
+                cards, previous = retrieve(question, previous)
+                self.assertEqual(previous, [project])
+                self.assertIn(source, [card["id"] for card in cards[:2]])
+
+    def test_business_state_followups(self):
+        cases = json.loads(Path(__file__).with_name("project-state-followups.json").read_text())
+        previous = []
+        for case in cases:
+            for question in (case["question"], case.get("followup")):
+                if not question:
+                    continue
+                with self.subTest(question=question):
+                    cards, previous = retrieve(question, previous)
+                    self.assertEqual(previous, [case["project"]])
+                    if case["source"]:
+                        self.assertIn(case["source"], [c["id"] for c in cards[:2]])
+
+    def test_low_code_deep_questions_in_the_visitors_own_words(self):
+        cases = (
+            ("这个组件上传成功了但找不到对应的新版本，怎样查清存储和元数据写到了哪里？", "jc-component-release"),
+            ("嘉诚多个按钮都要跳页，连线后为什么还要选具体动作？", "jc-assembly-graph"),
+            ("同一份 AI 修改草稿，用户撤销时怎样一步回到原状？", "jc-history"),
+            ("低代码如何判定这次 AI 提议比旧页面多出了布局问题？", "jc-ai-commit"),
+        )
+        for question, source in cases:
+            with self.subTest(question=question):
+                cards, _ = retrieve(question, ["low-code"])
+                self.assertIn(source, [c["id"] for c in cards[:3]])

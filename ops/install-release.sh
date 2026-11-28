@@ -9,6 +9,11 @@ fi
 python3.12 ops/provision-db.py
 python3.12 -m venv .venv
 .venv/bin/pip -q install --require-hashes -r ops/requirements.txt
+model_dir=/opt/resume-agent/models/minilm-2c4055b
+bash ops/prepare-retrieval-model.sh "$model_dir"
+mkdir -p .local
+ln -sfn "$model_dir" .local/retrieval-model
+.venv/bin/python -c 'from backend.hybrid import embed; assert embed(["检索"]).shape == (1, 384)'
 install -m 644 ops/resume-agent.service /etc/systemd/system/resume-agent.service
 install -d /etc/nginx/snippets
 install -m 644 ops/resume-location.conf /etc/nginx/snippets/resume-location.conf

@@ -1,0 +1,87 @@
+[
+  {
+    "question": "用友 ERP 的 Java 工作具体是什么？",
+    "sources": [
+      "erp-java"
+    ],
+    "expected": "财务",
+    "avoid": "负责整个 ERP"
+  },
+  {
+    "question": "嘉诚设计器里改完页面属性，配置怎么保存？",
+    "sources": [
+      "low-code-save"
+    ],
+    "expected": "NestJS",
+    "avoid": "负责所有平台"
+  },
+  {
+    "question": "这里面他本人负责什么后端工作？",
+    "sources": [
+      "low-code-save"
+    ],
+    "expected": "配置",
+    "avoid": "物流"
+  },
+  {
+    "question": "质量 AI 从提交到 Worker 中断后怎么恢复？在哪里部署？",
+    "sources": [
+      "quality-execution",
+      "quality-delivery"
+    ],
+    "expected": "租约",
+    "avoid": "已上线生产环境"
+  },
+  {
+    "question": "换到狮桥，TMS 和私域应用分别用了什么后端？",
+    "sources": [
+      "logistics-tms",
+      "logistics-mobile"
+    ],
+    "expected": "NestJS",
+    "avoid": "独立负责全部 TMS"
+  },
+  {
+    "question": "力码怎样处理不同保司的字段？",
+    "sources": [
+      "insurance-api"
+    ],
+    "expected": "中间层",
+    "avoid": "保险平台使用 Python Worker"
+  },
+  {
+    "question": "Yansu 的 Go 后端和 React 页面怎么通信？你写了哪部分？",
+    "sources": [
+      "yansu-go"
+    ],
+    "expected": "Wails",
+    "avoid": "独立开发 React 前端"
+  },
+  {
+    "question": "有已上线的生产 Go 项目吗？",
+    "sources": [
+      "yansu-go"
+    ],
+    "expected": "Go",
+    "avoid": "负责 Go 生产服务"
+  },
+  {
+    "question": "How was the quality AI platform deployed, and what happens when a worker loses its lease?",
+    "lang": "en",
+    "sources": [
+      "quality-execution",
+      "quality-delivery"
+    ],
+    "expected": "lease",
+    "avoid": "deployed in production"
+  },
+  {
+    "question": "What production Go experience is documented?",
+    "lang": "en",
+    "sources": [
+      "yansu-go"
+    ],
+    "expected": "Go",
+    "avoid": "operated Go microservices"
+  }
+]

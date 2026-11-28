@@ -24,3 +24,13 @@ class KnowledgeLifecycle(unittest.TestCase):
             self.assertNotIn('logistics-lists',[c['id'] for c in load_public(root)])
             manifest.write_text(json.dumps(ids+ids[:1]))
             with self.assertRaises(ValueError):load_public(root)
+
+    def test_full_stack_interview_sequence(self):
+        from backend.search import retrieve
+
+        previous = []
+        dataset = Path(__file__).with_name("full-stack-interviews.json")
+        for item in json.loads(dataset.read_text()):
+            cards, previous = retrieve(item["question"], previous)
+            ids = {card["id"] for card in cards}
+            self.assertTrue(set(item["sources"]) <= ids, item["question"])
