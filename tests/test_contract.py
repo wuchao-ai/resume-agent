@@ -81,13 +81,13 @@ class Contract(unittest.TestCase):
         )
 
     def test_browser_quota(self):
-        for i in range(20):
+        for i in range(100):
             self.assertEqual(self.ask().status_code, 200)
-            self.assertEqual(self.client.get("/api/session").json(), {"remaining":19-i,"limit":20})
+            self.assertEqual(self.client.get("/api/session").json(), {"remaining":99-i,"limit":100})
         self.assertEqual(self.ask().json()["error"], "quota_exhausted")
-        self.assertEqual(len(self.calls), 20)
+        self.assertEqual(len(self.calls), 100)
         other = TestClient(api.app, base_url="https://site.test")
-        self.assertEqual(other.get("/api/session").json(), {"remaining":20,"limit":20})
+        self.assertEqual(other.get("/api/session").json(), {"remaining":100,"limit":100})
         self.assertEqual(self.client.post("/api/verify/send",json={}).status_code in (404,405),True)
 
     def test_single_browser_extended_limit(self):
@@ -107,7 +107,7 @@ class Contract(unittest.TestCase):
         store.initialize()
         with store.db() as c:
             self.assertEqual(store.balance(c, "tester"), {"limit":100,"remaining":0})
-            self.assertEqual(store.balance(c, "other"), {"limit":20,"remaining":20})
+            self.assertEqual(store.balance(c, "other"), {"limit":100,"remaining":100})
 
     def test_idempotency_billing_failure(self):
         rid = str(uuid4())

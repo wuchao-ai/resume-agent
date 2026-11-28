@@ -85,7 +85,7 @@ curl -fsS "$site/api/session"
 | --- | --- |
 | 首页 | HTTP 200，浏览器能显示简历并加载样式 |
 | 健康接口 | `{"status":"ok","chat_enabled":true}`，说明数据库可读且问答已启用 |
-| 会话接口 | 全新访客返回 `{"limit":20,"remaining":20}` |
+| 会话接口 | 全新访客返回 `{"limit":100,"remaining":100}` |
 | 真实问答 | 在浏览器问“质量 AI 平台如何执行任务？”，确认回答逐段显示、余额减 1，刷新后余额一致。这一步会调用模型并计费。 |
 
 若首页打开但显示“服务连接失败”，先看 `/resume/api/session`。返回 `session_unavailable` 时检查 `RESUME_SECRET`；返回 `api_origin_unconfigured` 时说明访问到旧代理版本，应在 Deployments 核对部署提交。若会话正常而提问失败，`migration_in_progress` 表示账本仍处于切换状态，`monthly_budget` 表示本月可用预算不足以预留下一次调用。

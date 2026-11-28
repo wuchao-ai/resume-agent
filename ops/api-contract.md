@@ -5,7 +5,7 @@ POST api/chat 接收 UUID id、text、lang（zh/en）、history 及 mode（chat/
 ```
 data: {"type":"delta","text":"任务由 Worker 领取。"}
 
-data: {"type":"done","limit":20,"remaining":19,"sources":["质量 AI 平台 · 任务执行"],"projects":["quality-ai"]}
+data: {"type":"done","limit":100,"remaining":99,"sources":["质量 AI 平台 · 任务执行"],"projects":["quality-ai"]}
 ```
 上游未完成时终态为 truncated 或 error。请求尚未受理时返回 JSON error；未登录会话为 401，次数或月预算耗尽为 429，相同请求已受理为 409。客户端重新拉取服务端余额。模型不可用时展示故障状态。
 

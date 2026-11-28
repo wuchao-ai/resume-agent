@@ -7,7 +7,7 @@ from pathlib import Path
 
 target = Path(sys.argv[1])
 tables = {
-    "visitor": "id,question_limit,is_evaluation",
+    "visitor": "id,is_evaluation",
     "question": "id,visitor,at,month,original,lang,projects,category,sources,candidate_sources,state,charged,amount,coverage,version,first_ms,total_ms,input_tokens,output_tokens",
     "review": "id,question_id,at,version,sources,verdict,note",
 }

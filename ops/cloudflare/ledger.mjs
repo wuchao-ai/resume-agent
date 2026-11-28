@@ -27,7 +27,7 @@ export async function balance(db, sid) {
     .prepare("SELECT question_limit,used FROM visitor WHERE id=?")
     .bind(sid)
     .first();
-  const limit = row?.question_limit ?? 20;
+  const limit = row?.question_limit ?? 100;
   return { limit, remaining: Math.max(0, limit - (row?.used ?? 0)) };
 }
 

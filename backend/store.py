@@ -41,7 +41,9 @@ def initialize():
     with db(True) as c:
         c.execute("""
         CREATE TABLE IF NOT EXISTS visitor(id TEXT PRIMARY KEY);
-        ALTER TABLE visitor ADD COLUMN IF NOT EXISTS question_limit INTEGER NOT NULL DEFAULT 20 CHECK (question_limit IN (20,100));
+        ALTER TABLE visitor ADD COLUMN IF NOT EXISTS question_limit INTEGER NOT NULL DEFAULT 100 CHECK (question_limit IN (20,100));
+        ALTER TABLE visitor ALTER COLUMN question_limit SET DEFAULT 100;
+        UPDATE visitor SET question_limit=100 WHERE question_limit=20;
         CREATE TABLE IF NOT EXISTS question(id TEXT PRIMARY KEY, visitor TEXT NOT NULL REFERENCES visitor(id), at BIGINT,
         month TEXT, original TEXT, lang TEXT, projects TEXT, category TEXT, sources TEXT,
         state TEXT, charged INTEGER, amount BIGINT);
@@ -60,7 +62,7 @@ def used(c, visitor):
 
 def balance(c, visitor):
     row = c.execute("SELECT question_limit FROM visitor WHERE id=%s", (visitor,)).fetchone()
-    limit = row["question_limit"] if row else 20
+    limit = row["question_limit"] if row else 100
     return {"limit": limit, "remaining": max(0, limit - used(c, visitor))}
 
 

@@ -12,7 +12,7 @@ const db = {
         if (sql.includes("SELECT visitor,state")) return null;
         return sql.includes("cutover")
           ? { active: 1 }
-          : { question_limit: 20, used: 1 };
+          : { question_limit: 100, used: 1 };
       },
       async run() {
         writes.push(this.args);
