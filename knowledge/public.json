@@ -36,5 +36,6 @@
   "jc-codegen-detail",
   "jc-service-relations",
   "jc-ai-commit",
-  "jc-ai-runtime"
+  "jc-ai-runtime",
+  "resume-retrieval"
 ]

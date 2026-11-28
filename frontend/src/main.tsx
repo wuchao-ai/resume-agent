@@ -343,7 +343,11 @@ function App() {
               </section>
             )}
           </section>
-          <Profile en={en} />
+          <Profile en={en} onQuestion={text => {
+            setJD(false);
+            edit(text);
+            box.current?.focus();
+          }} />
         </div>
         <footer>
           {t(

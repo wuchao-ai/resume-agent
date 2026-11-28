@@ -59,6 +59,9 @@ export class EvidenceTail {
     const words = new Set(
       visibleText.toLowerCase().match(/[a-z][a-z0-9_]{3,}/g) ?? [],
     );
+    for (const [run] of visibleText.matchAll(/[\u3400-\u9fff]{10,}/gu)) {
+      for (let i = 0; i + 10 <= run.length; i++) words.add(run.slice(i, i + 10));
+    }
     const cards = [...this.byId.values()];
     return cards.filter(
       (c) =>

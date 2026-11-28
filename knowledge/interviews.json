@@ -12,7 +12,7 @@
       "quality-execution",
       "yansu-go"
     ],
-    "evidenceVersion": "7019c3886789961830fd"
+    "evidenceVersion": "9f688b72d2e2db9aab43"
   },
   {
     "id": "Q002",
@@ -23,7 +23,7 @@
       "quality-architecture",
       "quality-execution"
     ],
-    "evidenceVersion": "8a9cd70ba3be8bcae7e5"
+    "evidenceVersion": "8bcd5a5f177e17054277"
   },
   {
     "id": "Q003",
@@ -36,7 +36,7 @@
       "low-code-save",
       "insurance-api"
     ],
-    "evidenceVersion": "4144ac0118c04e1b898e"
+    "evidenceVersion": "2cc324d020d1516402e8"
   },
   {
     "id": "Q004",
@@ -46,7 +46,7 @@
     "sources": [
       "low-code-save"
     ],
-    "evidenceVersion": "0690e5a47148cb9ae905"
+    "evidenceVersion": "1c895200976da21bb137"
   },
   {
     "id": "Q005",
@@ -56,7 +56,7 @@
     "sources": [
       "yansu-go"
     ],
-    "evidenceVersion": "74eecbdbb75b40271ba5"
+    "evidenceVersion": "bbe43ff806d41ea3424e"
   },
   {
     "id": "Q006",
@@ -77,7 +77,7 @@
       "insurance-validation",
       "insurance-api"
     ],
-    "evidenceVersion": "c659f0986aa6f495f1f5"
+    "evidenceVersion": "a9d7fc6dc2ab725cd5cb"
   },
   {
     "id": "Q008",
@@ -100,7 +100,7 @@
       "quality-gateway",
       "quality-budget"
     ],
-    "evidenceVersion": "c49b7f7bebd2bf8c3b9a"
+    "evidenceVersion": "3569f973166259bac473"
   },
   {
     "id": "Q010",
@@ -110,7 +110,7 @@
     "sources": [
       "low-code-save"
     ],
-    "evidenceVersion": "0690e5a47148cb9ae905"
+    "evidenceVersion": "1c895200976da21bb137"
   },
   {
     "id": "Q011",
@@ -131,7 +131,7 @@
     "sources": [
       "yansu-go"
     ],
-    "evidenceVersion": "74eecbdbb75b40271ba5"
+    "evidenceVersion": "bbe43ff806d41ea3424e"
   },
   {
     "id": "Q013",
@@ -141,7 +141,7 @@
     "sources": [
       "low-code-save"
     ],
-    "evidenceVersion": "0690e5a47148cb9ae905"
+    "evidenceVersion": "1c895200976da21bb137"
   },
   {
     "id": "Q014",
@@ -151,7 +151,7 @@
     "sources": [
       "quality-budget"
     ],
-    "evidenceVersion": "0ec5699ad80a6b6f877d"
+    "evidenceVersion": "63287ab6df54fed78548"
   },
   {
     "id": "Q015",
@@ -161,7 +161,7 @@
     "sources": [
       "insurance-api"
     ],
-    "evidenceVersion": "73f4cd477dad26e39c9b"
+    "evidenceVersion": "dd52a6256422bed84dc9"
   },
   {
     "id": "Q016",
@@ -171,7 +171,7 @@
     "sources": [
       "logistics-lists"
     ],
-    "evidenceVersion": "a30e2bfcde3df4975b3b"
+    "evidenceVersion": "52632464962783a0059f"
   },
   {
     "id": "Q017",
@@ -181,7 +181,7 @@
     "sources": [
       "low-code-save"
     ],
-    "evidenceVersion": "0690e5a47148cb9ae905"
+    "evidenceVersion": "1c895200976da21bb137"
   },
   {
     "id": "Q018",
@@ -191,17 +191,17 @@
     "sources": [
       "quality-execution"
     ],
-    "evidenceVersion": "7cf185f6e66b50028354"
+    "evidenceVersion": "b36c745e5ec0cdc23a58"
   },
   {
     "id": "Q019",
     "zh": "Yansu 的本地后端和 Web 服务有什么区别？",
     "en": "How does Yansu's local backend differ from a web service?",
-    "answer": "Yansu 的 Go 后端运行在桌面应用本地进程内，React 通过 Wails 绑定调用，由运行事件接收增量结果。Web 接口通常通过网络处理请求；不能据桌面架构推断这个项目有公网 Go 服务、集群负载均衡或跨节点部署。",
+    "answer": "Yansu 的 Go 后端运行在桌面应用本地进程内，React 通过 Wails 绑定调用，由运行事件接收增量结果。Web 接口通常通过网络处理请求；不能据桌面架构推断这个项目有公网 Go 服务、集群负载均衡或跨节点部署。 如果同一问题在桌面重启后才出现，先查本地历史能否重建上下文；在 Web 任务平台则先按运行编号查持久状态及当前执行者。这两条排查路径要求不同的证据。",
     "sources": [
       "yansu-go"
     ],
-    "evidenceVersion": "74eecbdbb75b40271ba5"
+    "evidenceVersion": "bbe43ff806d41ea3424e"
   },
   {
     "id": "Q020",
@@ -247,12 +247,12 @@
     "id": "Q024",
     "zh": "保险项目中的 Java 和 Node.js 分别承担什么工作？",
     "en": "What roles did Java and Node.js play in the insurance project?",
-    "answer": "Java 业务服务承接业务接口，吴超参与维护和联调。Node.js 中间层更靠近接入侧，把多家保司的字段、响应及调用差异整理成统一数据结构；React 表单消费转换后的结果。",
+    "answer": "Java 业务服务承接业务接口，吴超参与维护和联调。Node.js 中间层更靠近接入侧，把多家保司的字段、响应及调用差异整理成统一数据结构；React 表单消费转换后的结果。 联调时可固定表单输入，对照 Node.js 适配后的结构与 Java 接口实际收到的业务值；先找出语义发生变化的位置，再判断由哪一层维护。",
     "sources": [
       "insurance-api",
       "insurance-validation"
     ],
-    "evidenceVersion": "647bd33d8e2c4e88068b"
+    "evidenceVersion": "2e54684f6ab87ef138aa"
   },
   {
     "id": "Q025",
@@ -264,7 +264,7 @@
       "insurance-api",
       "quality-delivery"
     ],
-    "evidenceVersion": "da6c5a8687bb8de9b6dd"
+    "evidenceVersion": "494cf513e573bcf3a561"
   },
   {
     "id": "Q026",
@@ -274,7 +274,7 @@
     "sources": [
       "quality-execution"
     ],
-    "evidenceVersion": "7cf185f6e66b50028354"
+    "evidenceVersion": "b36c745e5ec0cdc23a58"
   },
   {
     "id": "Q027",
@@ -284,7 +284,7 @@
     "sources": [
       "yansu-go"
     ],
-    "evidenceVersion": "74eecbdbb75b40271ba5"
+    "evidenceVersion": "bbe43ff806d41ea3424e"
   },
   {
     "id": "Q028",
@@ -300,12 +300,12 @@
     "id": "Q029",
     "zh": "NestJS 在页面装配和移动应用中分别用来做什么？",
     "en": "How was NestJS used in page assembly and mobile applications?",
-    "answer": "嘉诚的 NestJS 服务接收设计器的页面配置，以页面 ID 保存和读取；狮桥私域的 NestJS 服务面向小程序和 App，处理查询、提交与业务状态，经 TypeORM 访问 MySQL。两者框架相同，但数据对象和调用方不同。",
+    "answer": "嘉诚的 NestJS 服务接收设计器的页面配置，以页面 ID 保存和读取；狮桥私域的 NestJS 服务面向小程序和 App，处理查询、提交与业务状态，经 TypeORM 访问 MySQL。两者框架相同，但数据对象和调用方不同。 排查更新“成功”却看不到变化时，嘉诚重读同一页面的配置，狮桥则按同一业务记录核对客户端查询结果。两种写入各有自己的成功判据。",
     "sources": [
       "low-code-save",
       "logistics-mobile"
     ],
-    "evidenceVersion": "abba8d302837544a371e"
+    "evidenceVersion": "cc73ed2e00b7e1fce727"
   },
   {
     "id": "Q030",
@@ -316,7 +316,7 @@
       "quality-architecture",
       "quality-execution"
     ],
-    "evidenceVersion": "8a9cd70ba3be8bcae7e5"
+    "evidenceVersion": "8bcd5a5f177e17054277"
   },
   {
     "id": "Q031",
@@ -327,7 +327,7 @@
       "insurance-api",
       "insurance-validation"
     ],
-    "evidenceVersion": "647bd33d8e2c4e88068b"
+    "evidenceVersion": "2e54684f6ab87ef138aa"
   },
   {
     "id": "Q032",
@@ -337,7 +337,7 @@
     "sources": [
       "low-code-save"
     ],
-    "evidenceVersion": "0690e5a47148cb9ae905"
+    "evidenceVersion": "1c895200976da21bb137"
   },
   {
     "id": "Q033",
@@ -348,7 +348,7 @@
       "quality-architecture",
       "quality-execution"
     ],
-    "evidenceVersion": "8a9cd70ba3be8bcae7e5"
+    "evidenceVersion": "8bcd5a5f177e17054277"
   },
   {
     "id": "Q034",
@@ -358,17 +358,17 @@
     "sources": [
       "yansu-go"
     ],
-    "evidenceVersion": "74eecbdbb75b40271ba5"
+    "evidenceVersion": "bbe43ff806d41ea3424e"
   },
   {
     "id": "Q035",
     "zh": "狮桥的级联表单用在哪类页面？",
     "en": "Where were cascading forms used in the logistics platform?",
-    "answer": "级联表单与动态列表用于物流中后台的查询和业务页面。上一级选项变化时，下一级的可选范围需要随业务关系更新；联调的关键是页面选项值与服务接口接受的编码一致。具体级联字段尚无公开清单。",
+    "answer": "级联表单与动态列表用于物流中后台的查询和业务页面。上一级选项变化时，下一级的可选范围需要随业务关系更新；联调的关键是页面选项值与服务接口接受的编码一致。具体级联字段尚无公开清单。 可以同时记录父级切换前后的下级值、选项范围和实际请求。如果请求仍带旧值，改表格空态只会掩盖问题；如果请求正确且返回有行，再检查列值绑定。",
     "sources": [
       "logistics-lists"
     ],
-    "evidenceVersion": "a30e2bfcde3df4975b3b"
+    "evidenceVersion": "52632464962783a0059f"
   },
   {
     "id": "Q036",
@@ -389,7 +389,7 @@
       "low-code-schema",
       "low-code-save"
     ],
-    "evidenceVersion": "3cfd964d49f54bfa17b1"
+    "evidenceVersion": "16c67b2b5fe928f2dfc2"
   },
   {
     "id": "Q038",
@@ -421,7 +421,7 @@
       "quality-gateway",
       "yansu-go"
     ],
-    "evidenceVersion": "ccc7464fbc2e4b9922cc"
+    "evidenceVersion": "8b2489939df3b00923c9"
   },
   {
     "id": "Q041",
@@ -441,7 +441,7 @@
     "sources": [
       "yansu-go"
     ],
-    "evidenceVersion": "74eecbdbb75b40271ba5"
+    "evidenceVersion": "bbe43ff806d41ea3424e"
   },
   {
     "id": "Q043",
@@ -452,7 +452,7 @@
       "quality-budget",
       "quality-gateway"
     ],
-    "evidenceVersion": "6c68e108510cd31ee6dc"
+    "evidenceVersion": "d6a29c5d053c19963280"
   },
   {
     "id": "Q044",
@@ -462,7 +462,7 @@
     "sources": [
       "low-code-save"
     ],
-    "evidenceVersion": "0690e5a47148cb9ae905"
+    "evidenceVersion": "1c895200976da21bb137"
   },
   {
     "id": "Q045",
@@ -473,7 +473,7 @@
       "logistics-lists",
       "logistics-tms"
     ],
-    "evidenceVersion": "0f00168927e1bf517bb4"
+    "evidenceVersion": "f12ac7862f8f0a023657"
   },
   {
     "id": "Q046",
@@ -484,7 +484,7 @@
       "quality-architecture",
       "quality-execution"
     ],
-    "evidenceVersion": "8a9cd70ba3be8bcae7e5"
+    "evidenceVersion": "8bcd5a5f177e17054277"
   },
   {
     "id": "Q047",
@@ -494,29 +494,29 @@
     "sources": [
       "low-code-save"
     ],
-    "evidenceVersion": "0690e5a47148cb9ae905"
+    "evidenceVersion": "1c895200976da21bb137"
   },
   {
     "id": "Q048",
     "zh": "保险平台的中间层为什么需要聚合接口？",
     "en": "Why does the insurance platform aggregate APIs in middleware?",
-    "answer": "不同保司的请求字段、返回结构和业务编码不一致。Node.js 中间层统一接入和转换，向页面暴露稳定模型；保司改动时可以集中调整适配逻辑，减少对多处投保页面的影响。",
+    "answer": "不同保司的请求字段、返回结构和业务编码不一致。Node.js 中间层统一接入和转换，向页面暴露稳定模型；保司改动时可以集中调整适配逻辑，减少对多处投保页面的影响。 若把转换分散到各投保页面，每新增一家保司就可能重复引入编码分支。集中适配也有代价：公共模型若缺少某个投保人必须作出的选择，就得连同页面一起演进。可用两份语义相同、外部编码不同的样例检查边界。",
     "sources": [
       "insurance-api"
     ],
-    "evidenceVersion": "73f4cd477dad26e39c9b"
+    "evidenceVersion": "dd52a6256422bed84dc9"
   },
   {
     "id": "Q049",
     "zh": "哪些业务问题适合用配置化页面解决？",
     "en": "Which business problems did his configurable pages address?",
-    "answer": "适合配置化的是结构重复、变化集中在字段和规则的场景，例如狮桥标准列表、力码产品表单、嘉诚装配页面。服务端仍须处理真实数据、请求校验和业务结果；可配置界面不能替代领域接口。",
+    "answer": "适合配置化的是结构重复、变化集中在字段和规则的场景，例如狮桥标准列表、力码产品表单、嘉诚装配页面。服务端仍须处理真实数据、请求校验和业务结果；可配置界面不能替代领域接口。 一个判断方法是观察新增需求改变的是字段取值、校验规则，还是交互本身。前两类可在现有配置约束内验证；若每加一种交互都要增加互相影响的开关，应评估用专用组件承载。",
     "sources": [
       "low-code-save",
       "logistics-lists",
       "insurance-validation"
     ],
-    "evidenceVersion": "ef4a01e9d824e860e004"
+    "evidenceVersion": "cb3315d167f8007ea934"
   },
   {
     "id": "Q050",
@@ -526,7 +526,7 @@
     "sources": [
       "yansu-go"
     ],
-    "evidenceVersion": "74eecbdbb75b40271ba5"
+    "evidenceVersion": "bbe43ff806d41ea3424e"
   },
   {
     "id": "Q051",
@@ -557,7 +557,7 @@
     "sources": [
       "low-code-save"
     ],
-    "evidenceVersion": "0690e5a47148cb9ae905"
+    "evidenceVersion": "1c895200976da21bb137"
   },
   {
     "id": "Q054",
@@ -577,7 +577,7 @@
     "sources": [
       "insurance-api"
     ],
-    "evidenceVersion": "73f4cd477dad26e39c9b"
+    "evidenceVersion": "dd52a6256422bed84dc9"
   },
   {
     "id": "Q056",
@@ -598,7 +598,7 @@
     "sources": [
       "logistics-lists"
     ],
-    "evidenceVersion": "a30e2bfcde3df4975b3b"
+    "evidenceVersion": "52632464962783a0059f"
   },
   {
     "id": "Q058",
@@ -608,7 +608,7 @@
     "sources": [
       "quality-budget"
     ],
-    "evidenceVersion": "0ec5699ad80a6b6f877d"
+    "evidenceVersion": "63287ab6df54fed78548"
   },
   {
     "id": "Q059",
@@ -618,7 +618,7 @@
     "sources": [
       "low-code-save"
     ],
-    "evidenceVersion": "0690e5a47148cb9ae905"
+    "evidenceVersion": "1c895200976da21bb137"
   },
   {
     "id": "Q060",
@@ -628,20 +628,20 @@
     "sources": [
       "yansu-go"
     ],
-    "evidenceVersion": "74eecbdbb75b40271ba5"
+    "evidenceVersion": "bbe43ff806d41ea3424e"
   },
   {
     "id": "Q061",
     "zh": "吴超在哪些项目处理过异步状态？",
     "en": "Where has he handled asynchronous state?",
-    "answer": "质量 AI 用持久任务状态、租约及事件表达长任务进度；Yansu 用本地运行事件把后端执行反馈到桌面；狮桥私域应用有状态接口与推送协作。比较这些项目时要区分任务所有权、通知传递和最终业务状态。",
+    "answer": "质量 AI 用持久任务状态、租约及事件表达长任务进度；Yansu 用本地运行事件把后端执行反馈到桌面；狮桥私域应用有状态接口与推送协作。比较这些项目时要区分任务所有权、通知传递和最终业务状态。 以界面停在“处理中”为例，质量 AI 可追运行编号与事件游标，Yansu 可对照本地事件与会话历史，移动端则重新查询业务状态。相同界面现象对应不同的状态来源。",
     "sources": [
       "quality-delivery",
       "quality-execution",
       "yansu-go",
       "logistics-mobile"
     ],
-    "evidenceVersion": "6baa20d78a722d92f98a"
+    "evidenceVersion": "e04bc6247ca73c805ff6"
   },
   {
     "id": "Q062",
@@ -651,7 +651,7 @@
     "sources": [
       "quality-execution"
     ],
-    "evidenceVersion": "7cf185f6e66b50028354"
+    "evidenceVersion": "b36c745e5ec0cdc23a58"
   },
   {
     "id": "Q063",
@@ -671,7 +671,7 @@
     "sources": [
       "insurance-api"
     ],
-    "evidenceVersion": "73f4cd477dad26e39c9b"
+    "evidenceVersion": "dd52a6256422bed84dc9"
   },
   {
     "id": "Q065",
@@ -681,7 +681,7 @@
     "sources": [
       "low-code-save"
     ],
-    "evidenceVersion": "0690e5a47148cb9ae905"
+    "evidenceVersion": "1c895200976da21bb137"
   },
   {
     "id": "Q066",
@@ -697,12 +697,12 @@
     "id": "Q067",
     "zh": "Yansu 工作台和质量 AI 工作台的交互有何区别？",
     "en": "How do interactions differ between Yansu Desktop and the quality AI workbench?",
-    "answer": "Yansu 是本地桌面架构，React 通过 Wails 调 Go 并接收本地运行事件。质量 AI 是跨进程服务，工作台调用 Spring Boot，PostgreSQL 持久化任务，Python Worker 领取后执行。两者都有增量反馈，但调用边界与恢复依据不同。",
+    "answer": "Yansu 是本地桌面架构，React 通过 Wails 调 Go 并接收本地运行事件。质量 AI 是跨进程服务，工作台调用 Spring Boot，PostgreSQL 持久化任务，Python Worker 领取后执行。两者都有增量反馈，但调用边界与恢复依据不同。 遇到“窗口重新打开后没有进度”，桌面端要检查本地会话装载，服务端工作台则按运行编号取状态和后续事件。重新打开页面本身不能成为发起第二个业务任务的依据。",
     "sources": [
       "yansu-go",
       "quality-delivery"
     ],
-    "evidenceVersion": "ac104d06541f3b9c9db6"
+    "evidenceVersion": "9bcf72fa21f745960764"
   },
   {
     "id": "Q068",
@@ -733,7 +733,7 @@
     "sources": [
       "quality-execution"
     ],
-    "evidenceVersion": "7cf185f6e66b50028354"
+    "evidenceVersion": "b36c745e5ec0cdc23a58"
   },
   {
     "id": "Q071",
@@ -744,7 +744,7 @@
       "insurance-validation",
       "logistics-lists"
     ],
-    "evidenceVersion": "927b139e289d5dd38fb7"
+    "evidenceVersion": "42ed0cf5bae6d15e009e"
   },
   {
     "id": "Q072",
@@ -757,7 +757,7 @@
       "quality-architecture",
       "yansu-go"
     ],
-    "evidenceVersion": "45c7f521aa16d4907257"
+    "evidenceVersion": "cfcdbc191692678dd2f7"
   },
   {
     "id": "Q073",
@@ -767,7 +767,7 @@
     "sources": [
       "yansu-go"
     ],
-    "evidenceVersion": "74eecbdbb75b40271ba5"
+    "evidenceVersion": "bbe43ff806d41ea3424e"
   },
   {
     "id": "Q074",
@@ -793,7 +793,7 @@
     "id": "Q076",
     "zh": "狮桥的调度界面与移动端状态推送有哪些不同？",
     "en": "How did Shiqiao's dispatch UI differ from its mobile status updates?",
-    "answer": "TMS 调度页面呈现运单、运输状态或车辆轨迹，由业务接口提供数据；私域小程序与 App 则涉及查询、提交和状态推送。一个侧重调度人员查看和判断，一个侧重客户端及时获取业务变化。",
+    "answer": "TMS 调度页面呈现运单、运输状态或车辆轨迹，由业务接口提供数据；私域小程序与 App 则涉及查询、提交和状态推送。一个侧重调度人员查看和判断，一个侧重客户端及时获取业务变化。 如果一次推送漏到达，诊断移动端显示时应核对随后查询的业务状态；排查轨迹回放则要核对车辆、时间顺序和定位点。两者都叫状态更新，判断正确性的观测量不同。",
     "sources": [
       "logistics-tms",
       "logistics-mobile"
@@ -808,7 +808,7 @@
     "sources": [
       "insurance-api"
     ],
-    "evidenceVersion": "73f4cd477dad26e39c9b"
+    "evidenceVersion": "dd52a6256422bed84dc9"
   },
   {
     "id": "Q078",
@@ -819,7 +819,7 @@
       "quality-architecture",
       "quality-execution"
     ],
-    "evidenceVersion": "8a9cd70ba3be8bcae7e5"
+    "evidenceVersion": "8bcd5a5f177e17054277"
   },
   {
     "id": "Q079",
@@ -841,7 +841,7 @@
       "logistics-tms",
       "yansu-go"
     ],
-    "evidenceVersion": "5ba6dc0e7e1bd110eca1"
+    "evidenceVersion": "215ec90768a29f3b9dfd"
   },
   {
     "id": "Q081",
@@ -864,7 +864,7 @@
       "quality-architecture",
       "quality-budget"
     ],
-    "evidenceVersion": "15638e6e3ad26d41735d"
+    "evidenceVersion": "e89f2119a1bfa1bcd9bb"
   },
   {
     "id": "Q083",
@@ -874,7 +874,7 @@
     "sources": [
       "yansu-go"
     ],
-    "evidenceVersion": "74eecbdbb75b40271ba5"
+    "evidenceVersion": "bbe43ff806d41ea3424e"
   },
   {
     "id": "Q084",
@@ -885,7 +885,7 @@
       "low-code-save",
       "logistics-tms"
     ],
-    "evidenceVersion": "7b7ea0742b05ccfb3827"
+    "evidenceVersion": "8fd39200d84c774cc3bb"
   },
   {
     "id": "Q085",
@@ -896,7 +896,7 @@
       "quality-gateway",
       "quality-budget"
     ],
-    "evidenceVersion": "9eaa5454db63760c2464"
+    "evidenceVersion": "1680aa96bd172365f8ec"
   },
   {
     "id": "Q086",
@@ -917,7 +917,7 @@
       "erp-java",
       "insurance-api"
     ],
-    "evidenceVersion": "8d42d9687cf4bdf33411"
+    "evidenceVersion": "1774cece47453c643091"
   },
   {
     "id": "Q088",
@@ -940,7 +940,7 @@
       "low-code-save",
       "yansu-go"
     ],
-    "evidenceVersion": "787e8c947e9896e8e839"
+    "evidenceVersion": "664720971eb8ef859582"
   },
   {
     "id": "Q090",
@@ -950,7 +950,7 @@
     "sources": [
       "quality-budget"
     ],
-    "evidenceVersion": "0ec5699ad80a6b6f877d"
+    "evidenceVersion": "63287ab6df54fed78548"
   },
   {
     "id": "Q091",
@@ -971,7 +971,7 @@
       "insurance-api",
       "insurance-validation"
     ],
-    "evidenceVersion": "647bd33d8e2c4e88068b"
+    "evidenceVersion": "2e54684f6ab87ef138aa"
   },
   {
     "id": "Q093",
@@ -981,7 +981,7 @@
     "sources": [
       "low-code-save"
     ],
-    "evidenceVersion": "0690e5a47148cb9ae905"
+    "evidenceVersion": "1c895200976da21bb137"
   },
   {
     "id": "Q094",
@@ -997,12 +997,12 @@
     "id": "Q095",
     "zh": "Yansu 和狮桥私域应用的存储方式有什么区别？",
     "en": "How do storage choices differ between Yansu and Shiqiao's mobile services?",
-    "answer": "Yansu 在本地用 SQLite 保存桌面会话，读取者是本地应用；狮桥私域的移动端通过 NestJS 服务访问 MySQL，数据供业务查询和提交。比较重点是数据在哪里、谁可以读写，不能据此虚构当时的选型会议结论。",
+    "answer": "Yansu 在本地用 SQLite 保存桌面会话，读取者是本地应用；狮桥私域的移动端通过 NestJS 服务访问 MySQL，数据供业务查询和提交。比较重点是数据在哪里、谁可以读写，不能据此虚构当时的选型会议结论。 验证恢复时可用同一会话标识重开 Yansu，检查历史边界后的工具结果；移动端用同一业务记录重新查询，检查提交后的持久状态。测试应沿各自真实读路径进行。",
     "sources": [
       "yansu-go",
       "logistics-mobile"
     ],
-    "evidenceVersion": "472c8a1069ae0ac206b4"
+    "evidenceVersion": "c57e12d1f586fe7d985f"
   },
   {
     "id": "Q096",
@@ -1014,7 +1014,7 @@
       "quality-architecture",
       "logistics-tms"
     ],
-    "evidenceVersion": "8777d0fc1b27de5bee8d"
+    "evidenceVersion": "df78af38a888f58162c4"
   },
   {
     "id": "Q097",
@@ -1027,7 +1027,7 @@
       "low-code-save",
       "erp-java"
     ],
-    "evidenceVersion": "1b8a3e53bb2c0d10564f"
+    "evidenceVersion": "bb079bedb79b967ff082"
   },
   {
     "id": "Q098",
@@ -1049,7 +1049,7 @@
       "low-code-schema",
       "low-code-save"
     ],
-    "evidenceVersion": "3cfd964d49f54bfa17b1"
+    "evidenceVersion": "16c67b2b5fe928f2dfc2"
   },
   {
     "id": "Q100",
@@ -1061,7 +1061,7 @@
       "low-code-save",
       "yansu-go"
     ],
-    "evidenceVersion": "d1b1478f7ce54ce77d11"
+    "evidenceVersion": "021e5650b1bad39d4986"
   },
   {
     "id": "Q101",

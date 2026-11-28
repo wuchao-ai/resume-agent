@@ -1,8 +1,16 @@
-const skills = [
-  { label: ["前端开发", "Frontend"], value: ["TypeScript、React、Vue 3", "TypeScript, React, Vue 3"] },
-  { label: ["后端开发", "Backend"], value: ["Node.js（NestJS）、Java（Spring Boot）、Python、Go", "Node.js (NestJS), Java (Spring Boot), Python, Go"] },
-  { label: ["数据存储", "Data storage"], value: ["PostgreSQL、MySQL、Redis", "PostgreSQL, MySQL, Redis"] },
-  { label: ["AI 应用开发", "AI applications"], value: ["模型 API 接入、工具调用、SSE 流式响应", "Model API integration, tool calling, SSE streaming"] },
+const topics = [
+  ["Agent 工具编排", "Agent tool orchestration"],
+  ["上下文工程", "Context engineering"],
+  ["RAG 混合检索", "Hybrid retrieval for RAG"],
+  ["结构化生成", "Structured generation"],
+  ["异步任务调度", "Asynchronous scheduling"],
+  ["LLM 成本治理", "LLM cost control"],
+];
+
+const metrics = [
+  ["14 年", "14 years", "软件研发经验", "Software engineering"],
+  ["200+", "200+", "物流标准化列表页", "Logistics list pages"],
+  ["200+", "200+", "保险业务校验场景", "Insurance validation scenarios"],
 ];
 
 const projects = [
@@ -41,28 +49,26 @@ const projects = [
   },
 ];
 
-export function Profile({ en }: { en: boolean }) {
+export function Profile({ en, onQuestion }: { en: boolean; onQuestion: (text: string) => void }) {
   const lang = Number(en);
   return (
     <section className="profile" aria-labelledby="profile-name">
       <div className="profile-intro">
-        <p className="profile-tenure">{en ? "14 years in software engineering" : "14 年软件研发经验"}</p>
-        <h1 id="profile-name">{en ? "Wu Chao" : "吴超"}</h1>
-        <p className="profile-role">{en ? "Full-stack Engineer" : "全栈开发工程师"}</p>
-        <dl className="profile-summary">
-          {skills.map(({ label, value }) => (
-            <div key={label[0]}>
-              <dt>{label[lang]}</dt>
-              <dd>{value[lang]}</dd>
-            </div>
-          ))}
-        </dl>
-        <div className="profile-actions">
-          <a className="profile-ask" href="#resume-chat">{en ? "Ask about my work" : "聊聊我的项目"} ↑</a>
-          <details className="contact">
-            <summary>{en ? "Contact" : "联系方式"}</summary>
+        <header className="profile-heading">
+          <h1 id="profile-name">{en ? "Wu Chao" : "吴超"}</h1>
+          <p>{en ? "Full-stack Engineer · AI Agents & Application Architecture" : "全栈开发工程师 · AI Agent 与应用架构"}</p>
+        </header>
+        <div className="profile-body">
+          <h2>{en ? "I build AI applications that can recover interrupted work and keep model spending within budget." : "我擅长把大模型接进复杂业务，让系统接得住中断的任务，也管得住每次调用的成本。"}</h2>
+          <p>{en ? "In 14 years of software engineering, I’ve designed the Quality AI platform, developed a desktop AI workspace’s Go backend and built a low-code editor. My work connects the user’s first action to background execution and cost settlement." : "14 年软件研发经验。负责过质量 AI 平台架构，也开发过桌面 AI 工作台的 Go 后端和低代码设计器。从页面上的一次操作，到后台任务执行和费用结算，我能把整条链路串起来。"}</p>
+          <dl className="profile-metrics">{metrics.map(metric => (
+            <div key={metric[2]}><dt>{metric[lang + 2]}</dt><dd>{metric[lang]}</dd></div>
+          ))}</dl>
+          <ul className="profile-tags">{topics.map(topic => <li key={topic[0]}>{topic[lang]}</li>)}</ul>
+          <div className="profile-contact">
+            <a href="mailto:wcc_chao@163.com">{en ? "Contact me" : "联系我"} ↗</a>
             <div><a href="mailto:wcc_chao@163.com">wcc_chao@163.com</a><a href="tel:13671353491">136 7135 3491</a></div>
-          </details>
+          </div>
         </div>
       </div>
       <div className="project-index">
@@ -72,6 +78,11 @@ export function Profile({ en }: { en: boolean }) {
             <header><h3>{project.name[lang]}</h3>{project.period && <small>{project.period}</small>}</header>
             <p>{project.detail[lang]}</p>
             <span>{project.stack}</span>
+            <button className="project-question" onClick={() => onQuestion(en
+              ? `What engineering decisions shaped ${project.name[1]}, and what did Wu Chao own?`
+              : `${project.name[0]}有哪些关键设计取舍，吴超本人负责哪些部分？`)}>
+              {en ? "Ask about this project" : "聊聊这个项目"} ↗
+            </button>
           </article>
         ))}
       </div>

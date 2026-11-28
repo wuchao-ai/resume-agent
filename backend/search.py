@@ -5,6 +5,7 @@ from .knowledge import load_public
 from .interviews import lookup, supported
 
 PROJECTS = {
+    "resume-agent": ("简历助手", "resume assistant", "resume-agent"),
     "low-code": ("低代码", "装配", "嘉诚", "low-code", "low code", "jiacheng", "jc-assembly-platform"),
     "mining": ("copy-mining-app", "mining", "挖矿", "奖励钱包"),
     "bqms": ("北汽", "beiqi", "bqms", "baic", "qir", "nps", "反索赔", "技术支援单"),
@@ -15,6 +16,8 @@ PROJECTS = {
     "yansu": ("yansu", "wails"),
 }
 TOPICS = {
+    "resume-retrieval": ("混合检索", "hybrid retrieval", "bm25", "召回"),
+    "logistics-lists": ("联动", "筛选", "空列表", "cascading"),
     "mining-auth": ("登录", "令牌", "刷新", "401", "jwt"),
     "mining-session": ("合约", "启动任务", "机器人", "contract"),
     "mining-rewards": ("小时", "结算", "轮次", "奖励池", "settlement"),
@@ -29,7 +32,8 @@ TOPICS = {
     "jc-permissions": ("菜单", "按钮", "角色", "授权"),
     "yansu-go": ("go", "golang"),
     "erp-java": ("java", "财务", "financial", "erp"),
-    "low-code-save": ("保存", "配置", "布局", "save", "vue", "nestjs", "typeorm", "persist"),
+    "low-code-schema": ("rag", "设计预留", "检索增强"),
+    "low-code-save": ("修订", "版本冲突", "保存", "配置", "布局", "save", "vue", "nestjs", "typeorm", "persist"),
     "logistics-tms": ("java", "调度", "dispatch", "tms", "轨迹"),
     "logistics-mobile": ("私域", "移动", "nestjs", "mysql", "node", "mobile"),
     "insurance-api": ("字段", "聚合", "field", "node", "java", "mapping"),
@@ -77,7 +81,8 @@ def retrieve(question, previous_projects=()):
     }
     broad = any(w in text for w in ("哪些项目", "全栈", "full-stack", "across projects"))
     follow = any(w in text for w in ("其中", "这里", "这个", "刚才", "失联后", "具体做了什么", "具体负责", "tell me more", "that project", "there"))
-    if not projects and follow and not broad:
+    continuation = text.startswith(("那如果", "如果", "若", "那么", "局部修改后", "if ", "how would you", "what if"))
+    if not projects and (follow or continuation) and not broad:
         projects = list(previous_projects)
     ranked = rank(question, cards, projects, scores)
     if projects:

@@ -64,6 +64,14 @@ class InterviewCatalog(unittest.TestCase):
         self.assertIn("GPT 接入", visible)
         self.assertEqual([c["id"] for c in tail.sources()], ["quality-gateway", "quality-budget"])
 
+    def test_chinese_source_recovery_requires_a_distinctive_passage(self):
+        tail = EvidenceTail([
+            {"id": "sample-a", "title": "甲", "body": "双方共享同一段操作说明文字。接管时核对运行代次和租约状态。"},
+            {"id": "sample-b", "title": "乙", "body": "双方共享同一段操作说明文字。"},
+        ])
+        self.assertEqual(tail.mentioned_sources("双方共享同一段操作说明文字"), [])
+        self.assertEqual([c["id"] for c in tail.mentioned_sources("接管时核对运行代次和租约状态")], ["sample-a"])
+
     def test_unmarked_reply_can_reference_a_distinctive_step_state(self):
         cards = [c for c in load_public() if c["project"] == "quality-ai"]
         tail = EvidenceTail(cards)

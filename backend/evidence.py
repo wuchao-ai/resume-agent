@@ -45,15 +45,25 @@ class EvidenceTail:
         return [self.by_id[s] for s in dict.fromkeys(ids) if s in self.by_id]
 
     def mentioned_sources(self, answer):
-        """Recover a citation only for distinctive technical identifiers in one card."""
+        """Recover citations from technical identifiers or distinctive verbatim phrases."""
         def identifiers(text):
-            return set(re.findall(r"(?<![a-z0-9])[a-z][a-z0-9_]{3,}(?![a-z0-9])", text.casefold()))
+            latin = re.findall(r"(?<![a-z0-9])[a-z][a-z0-9_]{3,}(?![a-z0-9])", text.casefold())
+            # A verbatim Chinese phrase can identify a source in an all-Chinese answer.
+            phrases = {run[i:i + length] for run in re.findall(r"[\u3400-\u9fff]{5,}", text)
+                       for length in (5, 8) for i in range(len(run) - length + 1)}
+            return set(latin) | phrases
 
         words = identifiers(answer)
         hits = {key: words & identifiers(card["body"]) for key, card in self.by_id.items()}
         cited = []
         for key, matches in hits.items():
             others = set().union(*(terms for other, terms in hits.items() if other != key))
-            if matches - others:
+            unique = matches - others
+            if any(term.isascii() or len(term) >= 8 for term in unique):
+                cited.append(self.by_id[key])
+                continue
+            # Two independent short quotations support a match; overlapping windows do not.
+            spans = sorted((answer.find(term), len(term)) for term in unique)
+            if spans and spans[-1][0] >= spans[0][0] + spans[0][1]:
                 cited.append(self.by_id[key])
         return cited

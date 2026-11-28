@@ -21,6 +21,14 @@ class ProjectKnowledge(unittest.TestCase):
                 self.assertEqual(previous, [project])
                 self.assertIn(source, [card["id"] for card in cards[:2]])
 
+    def test_recovery_followup_and_explicit_project_switch(self):
+        cards, projects = retrieve("那如果外部请求已经抵达，派发记录却没有回执呢？", ["quality-ai"])
+        self.assertEqual(projects, ["quality-ai"])
+        self.assertIn("quality-execution", [c["id"] for c in cards])
+        cards, projects = retrieve("简历助手的混合检索怎样工作？", projects)
+        self.assertEqual(projects, ["resume-agent"])
+        self.assertEqual(cards[0]["id"], "resume-retrieval")
+
     def test_business_state_followups(self):
         cases = json.loads(Path(__file__).with_name("project-state-followups.json").read_text())
         previous = []

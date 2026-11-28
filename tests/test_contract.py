@@ -121,7 +121,7 @@ class Contract(unittest.TestCase):
         self.assertIn('"type": "error"', self.ask().text)
         self.mode = "truncated"
         self.assertIn('"type": "truncated"', self.ask().text)
-        self.assertEqual(self.client.get("/api/session").json()["remaining"], 18)
+        self.assertEqual(self.client.get("/api/session").json()["remaining"], 98)
         with store.db() as c:
             self.assertEqual(
                 c.execute("SELECT amount FROM question WHERE state='error'").fetchone()[
@@ -137,6 +137,8 @@ class Contract(unittest.TestCase):
             except store.Refused:
                 return False
 
+        with store.db(True) as c:
+            c.execute("INSERT INTO visitor(id, question_limit) VALUES('x', 20)")
         self.assertEqual(sum(book(i) for i in range(19)), 19)
         with ThreadPoolExecutor(4) as pool:
             self.assertEqual(sum(pool.map(book, range(19, 23))), 1)
