@@ -25,6 +25,16 @@ DESCRIPTIONS = {
     "logistics-tms": "车辆位置与历史行驶路线。Vehicle location and historical route playback.",
     "erp-java": "财务系统画面与数据接口。Accounting application service interfaces.",
     "logistics-mobile": "移动端提交表单与数据库访问。Mobile mini app queries and data submission.",
+    "bqms-datasource": "异构多数据源栈式路由切换、事务优先级与跨数据库动态分页方言。Dynamic multi-datasource stack routing, transaction precedence and cross-DB pagination dialects.",
+    "bqms-clickhouse": "ClickHouse列式分析库接入与MyBatis-Plus自定义SQL注入器异步更新删除扩展。ClickHouse OLAP integration and custom MyBatis-Plus SQL injector for mutation queries.",
+    "bqms-shiro-auth": "Shiro与OAuth2令牌认证、Redis滑动续期、XSS请求体过滤与动态排序防SQL注入。Shiro OAuth2 token authentication, Redis sliding renewal, XSS body wrapper and SQL injection filter.",
+    "bqms-aop-dict": "Spring AOP暴露CGLIB代理、分页列表动态字典翻译切面与Redis双序列化缓存开关。Spring AOP exposed proxy, dynamic dictionary translation aspect and Redis cache serialization.",
+    "bqms-workflow": "Flowable工作流引擎封装、无连线任意节点召回、飞书知会监听与高亮流程图绘制。Flowable BPMN state migration rollback, Feishu task listeners and highlighted process diagram generation.",
+    "bqms-async-excel": "异步线程池CallerRunsPolicy背压限流与EasyExcel三千行分批并发流式导入导出。ThreadPoolTaskExecutor CallerRunsPolicy backpressure and multi-threaded EasyExcel streaming imports.",
+    "bqms-storage-doc": "FastDFS大文件分片上传合并、华为云OBS跨企对象存储与Office文档转PDF在线预览。FastDFS chunked file upload, Huawei Cloud OBS storage and LibreOffice Word-to-PDF conversion.",
+    "bqms-gateway-sign": "开放API网关五分钟时间戳防重放签名校验、CXF SOAP服务与对接日志写入ClickHouse。Open API anti-replay signature interceptor, Apache CXF SOAP endpoint and ClickHouse docking logs.",
+    "bqms-es-job": "Elasticsearch三节点集群检索、用户行为埋点切面与Quartz数据库行锁集群定时调度。Elasticsearch cluster search, AOP behavior tracking and clustered Quartz persistent scheduling.",
+    "bqms-domain-arch": "全局异常分层拦截、JSR-303分组参数校验、MDC链路日志与飞书售后XDMS生态协同。Global exception handling, JSR-303 validation groups, MDC request tracing and enterprise system integration.",
 }
 
 

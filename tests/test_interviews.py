@@ -12,21 +12,28 @@ class InterviewCatalog(unittest.TestCase):
         entries = json.loads((ROOT / "interviews.json").read_text())
         prompts = (ROOT.parent / "frontend/src/interviewPrompts.ts").read_text().splitlines()
         pairs = [json.loads(line.strip().rstrip(",")) for line in prompts if line.lstrip().startswith('["')]
-        self.assertEqual([e["id"] for e in entries], [f"Q{i:03d}" for i in range(1, 175)])
+        self.assertEqual([e["id"] for e in entries], [f"Q{i:03d}" for i in range(1, 275)])
         expected = [[e["zh"], e["en"]] for e in entries]
         self.assertCountEqual(pairs, expected)
         self.assertEqual(pairs[:4], expected[:4])
         self.assertEqual([pair for pair in pairs if pair in expected[:100]], expected[:100])
         self.assertIn(expected[100], pairs[4:8])
-        self.assertEqual(len(pairs[172:]), 2)
-        deep = entries[124:]
+        self.assertEqual(len(pairs), 274)
+        deep = entries[124:174]
         self.assertEqual(len(deep), 50)
         self.assertIn(expected[124], pairs[8:12])
+        bqms_deep = entries[174:]
+        self.assertEqual(len(bqms_deep), 100)
+        self.assertIn(expected[174], pairs[12:16])
         public = {c["id"]: c for c in load_public()}
         for item in deep:
             self.assertTrue(item["answer"].strip())
             self.assertTrue(item["sources"])
             self.assertTrue(all(public[key]["project"] == "low-code" for key in item["sources"]))
+        for item in bqms_deep:
+            self.assertTrue(item["answer"].strip())
+            self.assertTrue(item["sources"])
+            self.assertTrue(all(public[key]["project"] == "bqms" for key in item["sources"]))
         for e in entries:
             for text in (e["zh"], e["en"]):
                 with self.subTest(question=text):

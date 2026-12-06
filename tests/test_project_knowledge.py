@@ -53,3 +53,17 @@ class ProjectKnowledge(unittest.TestCase):
             with self.subTest(question=question):
                 cards, _ = retrieve(question, ["low-code"])
                 self.assertIn(source, [c["id"] for c in cards[:3]])
+
+    def test_bqms_backend_deep_questions_in_the_visitors_own_words(self):
+        cases = (
+            ("北汽跨库调用为什么要用双端队列存数据源，怎么和事务切面配合？", "bqms-datasource"),
+            ("ClickHouse 不支持标准 UPDATE 语句，MyBatis-Plus 怎么扩展 SQL 注入器？", "bqms-clickhouse"),
+            ("Flowable 流程图没画退回连线时，怎么把活动任务强制撤回到指定节点？", "bqms-workflow"),
+            ("几万条索赔 Excel 导入怎么用 EasyExcel 和线程池防止内存溢出？", "bqms-async-excel"),
+            ("大视频分片上传到 FastDFS 如果扩容成多台服务器会有什么问题？", "bqms-storage-doc"),
+            ("开放给外部系统的回调接口怎么用时间戳和 nonce 防重放攻击？", "bqms-gateway-sign"),
+        )
+        for question, source in cases:
+            with self.subTest(question=question):
+                cards, _ = retrieve(question, ["bqms"])
+                self.assertIn(source, [c["id"] for c in cards[:3]])
