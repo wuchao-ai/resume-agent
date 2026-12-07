@@ -34,8 +34,8 @@ export async function balance(db, sid) {
 export async function reserve(db, sid, ask, evidence) {
   const sourceIds = evidence.cards.map((card) => card.id).join(",");
   const sql = `INSERT INTO question(id,visitor,at,month,original,lang,projects,category,sources,
-      candidate_sources,state,charged,amount,coverage,version)
-    VALUES(?,?,unixepoch(),strftime('%Y-%m','now'),?,?,?,?,?,?,'pending',1,?,?,?)`;
+      candidate_sources,track,state,charged,amount,coverage,version)
+    VALUES(?,?,unixepoch(),strftime('%Y-%m','now'),?,?,?,?,?,?,?,'pending',1,?,?,?)`;
   await db.batch([
     db
       .prepare("INSERT INTO visitor(id) VALUES(?) ON CONFLICT DO NOTHING")
@@ -51,6 +51,7 @@ export async function reserve(db, sid, ask, evidence) {
         evidence.category,
         sourceIds,
         sourceIds,
+        ask.track ?? "fullstack",
         holdAmount,
         evidence.coverage,
         evidence.version,

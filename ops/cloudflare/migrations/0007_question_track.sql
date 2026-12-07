@@ -1,0 +1,1 @@
+ALTER TABLE question ADD COLUMN track TEXT NOT NULL DEFAULT 'fullstack';

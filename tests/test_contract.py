@@ -225,6 +225,28 @@ class Contract(unittest.TestCase):
             self.assertEqual(answer.status_code, 200)
             self.assertIn("English", self.calls[-1]["messages"][0]["content"])
 
+    def test_track_validation_and_analytics(self):
+        self.assertEqual(self.ask(track="app").status_code, 200)
+        self.assertIn("Mobile / App", self.calls[-1]["messages"][0]["content"])
+        self.assertEqual(self.ask(track="invalid-track").status_code, 422)
+        headers = {"Authorization": "Bearer test-admin"}
+        stats = self.client.get("/api/author/stats?track=app", headers=headers).json()
+        self.assertEqual(stats["total"], 1)
+        self.assertEqual(stats["tracks"].get("app"), 1)
+
+
+class TrackRoutingContract(unittest.TestCase):
+    def test_ask_model_and_spa_routes(self):
+        self.assertEqual(api.Ask(id=uuid4(), text="hello").track, "fullstack")
+        with self.assertRaises(Exception):
+            api.Ask(id=uuid4(), text="hello", track="unknown")
+        client = TestClient(api.app, base_url="https://site.test")
+        for path in ("/app", "/app/", "/frontend", "/frontend/", "/java", "/java/", "/fullstack", "/fullstack/"):
+            res = client.get(path)
+            self.assertEqual(res.status_code, 200, path)
+            self.assertIn("/resume/assets/", res.text)
+        self.assertEqual(client.get("/unknown-role").status_code, 404)
+
 
 if __name__ == "__main__":
     unittest.main()

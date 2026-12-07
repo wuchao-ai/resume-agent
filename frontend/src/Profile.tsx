@@ -1,87 +1,435 @@
-const topics = [
-  ["Agent 工具编排", "Agent tool orchestration"],
-  ["上下文工程", "Context engineering"],
-  ["RAG 混合检索", "Hybrid retrieval for RAG"],
-  ["结构化生成", "Structured generation"],
-  ["异步任务调度", "Asynchronous scheduling"],
-  ["LLM 成本治理", "LLM cost control"],
-];
+import React, { useEffect, useState } from "react";
+import {
+  APP_BADGES,
+  APP_CARDS,
+  APP_TABS,
+  FRONTEND_CARDS,
+  FRONTEND_DSL_STEPS,
+  FRONTEND_FLAGSHIP,
+  FRONTEND_TAGS,
+  FULLSTACK_CARDS,
+  FULLSTACK_FLAGSHIPS,
+  FULLSTACK_PIPES,
+  JAVA_PILLARS,
+  JAVA_PROJECTS,
+  JAVA_SPECS,
+  TRACK_CONFIGS,
+  type Track,
+} from "./tracks";
 
-const metrics = [
-  ["14 年", "14 years", "软件研发经验", "Software engineering"],
-  ["200+", "200+", "物流标准化列表页", "Logistics list pages"],
-  ["200+", "200+", "保险业务校验场景", "Insurance validation scenarios"],
-];
+function ContactBar({
+  en,
+  dark = false,
+}: {
+  en: boolean;
+  dark?: boolean;
+}) {
+  const [copied, setCopied] = useState(false);
 
-const projects = [
-  {
-    source: "yansu-go",
-    name: ["Yansu Desktop 桌面 AI 工作台", "Yansu Desktop AI workspace"],
-    detail: ["开发桌面应用的 Go 后端。React 界面通过 Wails 提交任务并接收执行事件，会话记录保存在本地。", "Developed the Go backend for a desktop AI workspace. The React interface submits tasks through Wails and receives execution events; sessions are stored locally."],
-    stack: "Go · Wails · React · SQLite",
-  },
-  {
-    source: "quality-architecture",
-    name: ["质量 AI 平台", "Quality AI platform"],
-    detail: ["负责平台架构、Python Worker 任务执行、GPT 接入与调用预算控制。", "Owned the platform architecture, Python task workers, GPT integration and spending controls."],
-    stack: "Python · PostgreSQL · GPT",
-  },
-  {
-    source: "low-code-schema",
-    name: ["低代码 AI 应用装配平台", "AI low-code platform"],
-    detail: ["模型生成的配置经过 Schema 校验与修复，再用于页面渲染和代码生成。", "Model-generated configurations pass through schema validation and repair before page rendering and code generation."],
-    stack: "JSON Schema",
-    period: "2022.10 — 2026.07",
-  },
-  {
-    source: "logistics-lists",
-    name: ["物流数字化平台", "Digital logistics platform"],
-    detail: ["用 JSON Schema 驱动 200+ 个标准化列表页，支持动态表格、多级联动表单与轨迹回放。", "JSON Schema powered 200+ standardized list pages, with dynamic tables, cascading forms and route playback."],
-    stack: "JSON Schema",
-    period: "2021.06 — 2022.10",
-  },
-  {
-    source: "insurance-validation",
-    name: ["保险中介 SaaS 平台", "Insurance brokerage SaaS"],
-    detail: ["动态校验覆盖 200+ 个业务场景；Node.js 中间层聚合微服务接口，前后端共用 TypeScript。", "Dynamic validation covered 200+ scenarios. A Node.js layer aggregated service APIs, with TypeScript on both client and server."],
-    stack: "Node.js · TypeScript",
-    period: "2018.03 — 2020.06",
-  },
-];
+  function copyWeChat() {
+    if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText("wuchao440").catch(() => {});
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }
 
-export function Profile({ en, onQuestion }: { en: boolean; onQuestion: (text: string) => void }) {
-  const lang = Number(en);
+  function jumpToChat() {
+    if (typeof document === "undefined") return;
+    document.getElementById("resume-chat")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   return (
-    <section className="profile" aria-labelledby="profile-name">
-      <div className="profile-intro">
-        <header className="profile-heading">
-          <h1 id="profile-name">{en ? "Wu Chao" : "吴超"}</h1>
-          <p>{en ? "Full-stack Engineer · AI Agents & Application Architecture" : "全栈开发工程师 · AI Agent 与应用架构"}</p>
-        </header>
-        <div className="profile-body">
-          <h2>{en ? "I build AI applications that can recover interrupted work and keep model spending within budget." : "我擅长把大模型接进复杂业务，让系统接得住中断的任务，也管得住每次调用的成本。"}</h2>
-          <p>{en ? "In 14 years of software engineering, I’ve designed the Quality AI platform, developed a desktop AI workspace’s Go backend and built a low-code editor. My work connects the user’s first action to background execution and cost settlement." : "14 年软件研发经验。负责过质量 AI 平台架构，也开发过桌面 AI 工作台的 Go 后端和低代码设计器。从页面上的一次操作，到后台任务执行和费用结算，我能把整条链路串起来。"}</p>
-          <dl className="profile-metrics">{metrics.map(metric => (
-            <div key={metric[2]}><dt>{metric[lang + 2]}</dt><dd>{metric[lang]}</dd></div>
-          ))}</dl>
-          <ul className="profile-tags">{topics.map(topic => <li key={topic[0]}>{topic[lang]}</li>)}</ul>
-          <div className="profile-contact">
-            <a href="mailto:wcc_chao@163.com">{en ? "Contact me" : "联系我"} ↗</a>
-            <div><a href="mailto:wcc_chao@163.com">wcc_chao@163.com</a><a href="tel:13671353491">136 7135 3491</a></div>
+    <div className={dark ? "contact-row contact-row-dark" : "contact-row"}>
+      <a className="contact-btn" href="mailto:wcc_chao@163.com">
+        {en ? "Contact me" : "联系我"} ↗
+      </a>
+      <a className="contact-meta" href="mailto:wcc_chao@163.com">
+        wcc_chao@163.com
+      </a>
+      <a className="contact-meta" href="tel:13671353491">
+        136 7135 3491
+      </a>
+      <button
+        type="button"
+        className={copied ? "contact-meta contact-wechat copied" : "contact-meta contact-wechat"}
+        onClick={copyWeChat}
+        title={en ? "Copy WeChat ID" : "点击复制微信号"}
+      >
+        {copied
+          ? en
+            ? "Copied: wuchao440 ✓"
+            : "已复制：wuchao440 ✓"
+          : en
+            ? "WeChat: wuchao440"
+            : "微信：wuchao440"}
+      </button>
+      <button type="button" className="contact-jump" onClick={jumpToChat}>
+        {en ? "Ask AI assistant" : "向 AI 助手提问"} ↓
+      </button>
+    </div>
+  );
+}
+
+export function Profile({
+  en,
+  track,
+  onQuestion,
+}: {
+  en: boolean;
+  track: Track;
+  onQuestion: (text: string) => void;
+}) {
+  const lang = Number(en);
+  const cfg = TRACK_CONFIGS[track];
+  const [pipeIdx, setPipeIdx] = useState(0);
+  const [appTab, setAppTab] = useState(0);
+  const [dslStep, setDslStep] = useState(0);
+
+  useEffect(() => {
+    setPipeIdx(0);
+    setAppTab(0);
+    setDslStep(0);
+  }, [track]);
+
+  if (track === "app") {
+    const activeTab = APP_TABS[appTab];
+    return (
+      <section className="profile-stage" aria-labelledby="profile-name">
+        <div className="app-hero">
+          <div>
+            <div className="badge-row">
+              {APP_BADGES.map((b) => (
+                <span key={b} className="app-platform-badge">
+                  {b}
+                </span>
+              ))}
+            </div>
+            <h1 id="profile-name" className="hero-title-light">
+              {en ? "Wu Chao · Mobile & Flutter Architect" : "吴超 · 高级 Flutter / App 架构"}
+            </h1>
+            <p className="hero-lead-sky">{cfg.headline[lang]}</p>
+            <p className="hero-desc-slate">{cfg.summary[lang]}</p>
+            <ContactBar en={en} dark />
+          </div>
+
+          <div className="device-inspector">
+            <div className="inspector-head">
+              <strong>
+                {en ? "Client Architecture Inspector" : "终端架构运行态检视舱（点击切换）"}
+              </strong>
+              <span>{en ? "100 App Q&As ready" : "100 问知识库已就绪"}</span>
+            </div>
+            <div className="inspector-tabs" role="tablist">
+              {APP_TABS.map((tb, idx) => (
+                <button
+                  key={tb.label[0]}
+                  type="button"
+                  role="tab"
+                  aria-selected={appTab === idx}
+                  className={appTab === idx ? "inspector-tab active" : "inspector-tab"}
+                  onClick={() => setAppTab(idx)}
+                >
+                  {tb.label[lang]}
+                </button>
+              ))}
+            </div>
+            <div className="inspector-screen">
+              <div className="inspector-screen-title">{activeTab.title[lang]}</div>
+              <p>{activeTab.detail[lang]}</p>
+              <button
+                type="button"
+                className="ask-chip"
+                onClick={() => onQuestion(activeTab.question[lang])}
+              >
+                {en ? "Ask assistant about this" : "向助手追问这一机制"} ↗
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div className="app-grid">
+          {APP_CARDS.map((card) => (
+            <article key={card.badge} className="stage-card app-card">
+              <div className="app-card-head">
+                <div className="app-icon" aria-hidden="true">
+                  {card.badge}
+                </div>
+                <div>
+                  <h3>{card.name[lang]}</h3>
+                  <small>{card.meta[lang]}</small>
+                </div>
+              </div>
+              <p>{card.desc[lang]}</p>
+              <div className="card-actions">
+                <button
+                  type="button"
+                  className="ask-chip"
+                  onClick={() => onQuestion(card.ask.question[lang])}
+                >
+                  {card.ask.label[lang]} ↗
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    );
+  }
+
+  if (track === "frontend") {
+    const curStep = FRONTEND_DSL_STEPS[dslStep];
+    return (
+      <section className="profile-stage" aria-labelledby="profile-name">
+        <div className="fe-hero">
+          <div>
+            <span className="track-tag">{cfg.role[lang]}</span>
+            <h1 id="profile-name" className="hero-title-dark">
+              {en ? "Wu Chao" : "吴超"}
+            </h1>
+            <p className="hero-lead-indigo">{cfg.headline[lang]}</p>
+            <div className="badge-row">
+              {FRONTEND_TAGS.map((tg) => (
+                <span key={tg[0]} className="track-tag">
+                  {tg[lang]}
+                </span>
+              ))}
+            </div>
+            <ContactBar en={en} />
+          </div>
+
+          <div className="dsl-box">
+            <div className="dsl-head">
+              <strong>
+                {en ? "Frontend Architecture Inspector" : "前端工程链路检视器（点击切换阶段）"}
+              </strong>
+              <div className="dsl-steps">
+                {FRONTEND_DSL_STEPS.map((s, idx) => (
+                  <button
+                    key={s.label[0]}
+                    type="button"
+                    className={dslStep === idx ? "dsl-step-btn active" : "dsl-step-btn"}
+                    onClick={() => setDslStep(idx)}
+                  >
+                    {idx + 1}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="dsl-label">{curStep.label[lang]}</div>
+            <pre className="dsl-code">{curStep.code}</pre>
+            <p className="dsl-note">{curStep.note[lang]}</p>
+            <div>
+              <button
+                type="button"
+                className="ask-chip ask-chip-on-dark"
+                onClick={() => onQuestion(curStep.question[lang])}
+              >
+                {en ? "Ask about this pattern" : "追问这一前端细节"} ↗
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div className="fe-asymmetric">
+          <article className="stage-card fe-flagship">
+            <div className="card-head-row">
+              <h3>{FRONTEND_FLAGSHIP.title[lang]}</h3>
+              <span className="track-tag">{FRONTEND_FLAGSHIP.period}</span>
+            </div>
+            <p>{FRONTEND_FLAGSHIP.summary[lang]}</p>
+            <div className="chip-group">
+              {FRONTEND_FLAGSHIP.asks.map((a) => (
+                <button
+                  key={a.label[0]}
+                  type="button"
+                  className="ask-chip"
+                  onClick={() => onQuestion(a.question[lang])}
+                >
+                  {a.label[lang]} ↗
+                </button>
+              ))}
+            </div>
+          </article>
+
+          <div className="fe-stack">
+            {FRONTEND_CARDS.map((card) => (
+              <article key={card.title[0]} className="stage-card stage-card-compact">
+                <h4>{card.title[lang]}</h4>
+                <small className="card-stack-line">{card.stack}</small>
+                <button
+                  type="button"
+                  className="ask-chip"
+                  onClick={() => onQuestion(card.ask.question[lang])}
+                >
+                  {card.ask.label[lang]} ↗
+                </button>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (track === "java") {
+    return (
+      <section className="profile-stage" aria-labelledby="profile-name">
+        <div className="java-hero">
+          <div className="java-hero-top">
+            <div>
+              <span className="track-tag track-tag-amber">{cfg.role[lang]}</span>
+              <h1 id="profile-name" className="hero-title-light">
+                {cfg.headline[lang]}
+              </h1>
+              <p className="hero-desc-slate">{cfg.summary[lang]}</p>
+              <ContactBar en={en} dark />
+            </div>
+          </div>
+
+          <div className="java-specs">
+            {JAVA_SPECS.map((sp) => (
+              <div key={sp.kicker[0]} className="java-spec-cell">
+                <div className="spec-kicker">{sp.kicker[lang]}</div>
+                <div className="spec-val">{sp.value[lang]}</div>
+                <div className="spec-sub">{sp.sub[lang]}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="java-pillars">
+          {JAVA_PILLARS.map((pl) => (
+            <article key={pl.title[0]} className="pillar-card">
+              <h3>{pl.title[lang]}</h3>
+              <div className="pillar-tags">{pl.tags}</div>
+              <p>{pl.desc[lang]}</p>
+              <button
+                type="button"
+                className="ask-chip"
+                onClick={() => onQuestion(pl.question[lang])}
+              >
+                {en ? "Inspect implementation" : "深挖实现"} ↗
+              </button>
+            </article>
+          ))}
+        </div>
+
+        <div className="java-projects">
+          {JAVA_PROJECTS.map((pr) => (
+            <article key={pr.title[0]} className="stage-card">
+              <div className="card-head-row">
+                <h3>{pr.title[lang]}</h3>
+                <span className="track-tag">{pr.badge}</span>
+              </div>
+              <p>{pr.summary[lang]}</p>
+              <button
+                type="button"
+                className="ask-chip"
+                onClick={() => onQuestion(pr.ask.question[lang])}
+              >
+                {pr.ask.label[lang]} ↗
+              </button>
+            </article>
+          ))}
+        </div>
+      </section>
+    );
+  }
+
+  // 默认 fullstack 视角
+  const activePipe = FULLSTACK_PIPES[pipeIdx];
+  return (
+    <section className="profile-stage" aria-labelledby="profile-name">
+      <div className="fs-hero">
+        <div>
+          <span className="track-tag">{cfg.role[lang]}</span>
+          <h1 id="profile-name" className="hero-title-dark">
+            {en ? "Wu Chao" : "吴超"}
+          </h1>
+          <p className="hero-lead-dark">{cfg.headline[lang]}</p>
+          <p className="hero-desc-muted">{cfg.summary[lang]}</p>
+          <ContactBar en={en} />
+        </div>
+
+        <div className="stage-card pipe-panel">
+          <div className="pipe-panel-head">
+            <strong>
+              {en
+                ? "End-to-End Delivery Blueprint (Click a layer)"
+                : "端到端全栈交付链路（点击切面联动提问）"}
+            </strong>
+            <span>4 Layers</span>
+          </div>
+          <div className="fs-pipeline">
+            {FULLSTACK_PIPES.map((p, idx) => (
+              <button
+                key={p.step}
+                type="button"
+                className={pipeIdx === idx ? "pipe-node selected" : "pipe-node"}
+                onClick={() => setPipeIdx(idx)}
+              >
+                <div className="pipe-step">{p.step}</div>
+                <div className="pipe-title">{p.title[lang]}</div>
+                <div className="pipe-sub">{p.sub}</div>
+              </button>
+            ))}
+          </div>
+          <div className="pipe-panel-foot">
+            <span>
+              {en ? "Selected: " : "选中切面："}
+              <strong>{activePipe.title[lang]}</strong>
+            </span>
+            <button
+              type="button"
+              className="ask-chip"
+              onClick={() => onQuestion(activePipe.question[lang])}
+            >
+              {en ? "Ask about this layer" : "深问这一层"} ↗
+            </button>
           </div>
         </div>
       </div>
-      <div className="project-index">
-        <h2>{en ? "Selected projects" : "代表项目"}</h2>
-        {projects.map(project => (
-          <article key={project.source} data-source={project.source}>
-            <header><h3>{project.name[lang]}</h3>{project.period && <small>{project.period}</small>}</header>
-            <p>{project.detail[lang]}</p>
-            <span>{project.stack}</span>
-            <button className="project-question" onClick={() => onQuestion(en
-              ? `What engineering decisions shaped ${project.name[1]}, and what did Wu Chao own?`
-              : `${project.name[0]}有哪些关键设计取舍，吴超本人负责哪些部分？`)}>
-              {en ? "Ask about this project" : "聊聊这个项目"} ↗
+
+      <div className="bento-top">
+        {FULLSTACK_FLAGSHIPS.map((fg) => (
+          <article
+            key={fg.title[0]}
+            className="stage-card"
+            style={{ borderTop: `3px solid ${fg.accent}` }}
+          >
+            <div className="card-head-row">
+              <h3>{fg.title[lang]}</h3>
+              <span className="track-tag">{fg.period}</span>
+            </div>
+            <p>{fg.summary[lang]}</p>
+            <div className="chip-group">
+              {fg.asks.map((a) => (
+                <button
+                  key={a.label[0]}
+                  type="button"
+                  className="ask-chip"
+                  onClick={() => onQuestion(a.question[lang])}
+                >
+                  {a.label[lang]} ↗
+                </button>
+              ))}
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div className="bento-bottom">
+        {FULLSTACK_CARDS.map((card) => (
+          <article key={card.title[0]} className="stage-card stage-card-compact">
+            <h4>{card.title[lang]}</h4>
+            <p>{card.summary[lang]}</p>
+            <button
+              type="button"
+              className="ask-chip"
+              onClick={() => onQuestion(card.ask.question[lang])}
+            >
+              {card.ask.label[lang]} ↗
             </button>
           </article>
         ))}

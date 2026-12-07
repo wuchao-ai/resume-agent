@@ -58,6 +58,10 @@ export async function author(request, env, path) {
     filters += " AND instr(','||projects||',', ','||?||',')>0";
     values.push(params.get("project"));
   }
+  if (params.get("track")) {
+    filters += " AND COALESCE(track,'fullstack')=?";
+    values.push(params.get("track"));
+  }
   if (params.get("topic")) {
     filters += " AND category=?";
     values.push(params.get("topic"));
@@ -65,14 +69,14 @@ export async function author(request, env, path) {
   const [groups, page] = await db.batch([
     db
       .prepare(
-        "SELECT category,state,projects,count(*) n" +
+        "SELECT category,state,projects,COALESCE(track,'fullstack') track,count(*) n" +
           filters +
-          " GROUP BY category,state,projects",
+          " GROUP BY category,state,projects,COALESCE(track,'fullstack')",
       )
       .bind(...values),
     db
       .prepare(
-        `SELECT q.id,q.at,q.original,q.projects,q.category,q.state,q.coverage,q.version,q.sources,
+        `SELECT q.id,q.at,q.original,q.projects,q.category,COALESCE(q.track,'fullstack') track,q.state,q.coverage,q.version,q.sources,
       (SELECT verdict FROM review WHERE question_id=q.id ORDER BY id DESC LIMIT 1) latest_review` +
           filters +
           " ORDER BY q.at DESC,q.id LIMIT 100 OFFSET ?",
@@ -81,17 +85,19 @@ export async function author(request, env, path) {
   ]);
   const topics = {},
     states = {},
-    projects = {};
+    projects = {},
+    tracks = {};
   let total = 0;
   for (const g of groups.results) {
     total += g.n;
     topics[g.category] = (topics[g.category] ?? 0) + g.n;
     states[g.state] = (states[g.state] ?? 0) + g.n;
+    tracks[g.track] = (tracks[g.track] ?? 0) + g.n;
     for (const p of (g.projects ?? "").split(",").filter(Boolean))
       projects[p] = (projects[p] ?? 0) + g.n;
   }
   return Response.json(
-    { total, topics, states, projects, rows: page.results },
+    { total, topics, states, projects, tracks, rows: page.results },
     { headers: { "cache-control": "no-store" } },
   );
 }

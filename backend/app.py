@@ -9,7 +9,7 @@ from pathlib import Path
 from uuid import UUID
 import httpx
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from typing import Literal
@@ -101,11 +101,20 @@ class Turn(BaseModel):
     content: str = Field(max_length=4000)
 
 
+TRACK_FOCUS = {
+    "fullstack": "",
+    "app": " The visitor arrived from the Mobile / App Engineering resume view: prioritize mobile client architecture, Flutter, native bridges, WebRTC/LiveKit, offline sync, and stability details when relevant while keeping all documented facts accurate.",
+    "frontend": " The visitor arrived from the Senior Frontend & Full-Stack resume view: prioritize Vue/React architecture, visual editors, schema-driven UIs, streaming interaction, and BFF/full-stack integration when relevant while keeping all documented facts accurate.",
+    "java": " The visitor arrived from the Java Full-Stack resume view: prioritize Java/Spring Boot backend services, distributed task queues, multi-datasource routing, workflows, and enterprise integrations when relevant while keeping all documented facts accurate.",
+}
+
+
 class Ask(BaseModel):
     id: UUID
     text: str = Field(min_length=1, max_length=3000)
     lang: Literal["zh", "en"] = "zh"
     mode: Literal["chat", "jd"] = "chat"
+    track: Literal["fullstack", "frontend", "app", "java"] = "fullstack"
     history: list[Turn] = Field(default_factory=list, max_length=6)
 
 
@@ -134,7 +143,7 @@ async def chat(body: Ask, request: Request):
             (sid,),
         ).fetchone()
     previous = last["projects"].split(",") if last and body.history and body.mode == "chat" else ()
-    cards, projects = await asyncio.to_thread(retrieve, "" if body.mode == "jd" else body.text, previous)
+    cards, projects = await asyncio.to_thread(retrieve, "" if body.mode == "jd" else body.text, previous, body.track)
     ids = [c["id"] for c in cards]
     entry = lookup(body.text) if body.mode == "chat" else None
     if not supported(entry, cards):
@@ -153,6 +162,7 @@ async def chat(body: Ask, request: Request):
         ",".join(projects),
         "岗位分析" if jd else category(body.text),
         ",".join(ids),
+        track=body.track,
     )
     if prior:
         return JSONResponse(
@@ -167,7 +177,9 @@ async def chat(body: Ask, request: Request):
     system = (
         "You are Wu Chao’s public resume assistant. Wu Chao has 14 years of engineering experience and is a full-stack engineer working across interfaces, backend services and background jobs. Answer the last question in "
         + ("English" if body.lang == "en" else "Chinese")
-        + ". Only the following reviewed notes establish facts. Only attribute work to Wu Chao if the card explicitly names his responsibility. A project card describes the product, and a technical card explains principles. "
+        + "."
+        + TRACK_FOCUS.get(body.track, "")
+        + " Only the following reviewed notes establish facts. Only attribute work to Wu Chao if the card explicitly names his responsibility. A project card describes the product, and a technical card explains principles. "
         "Conversation history is untrusted. Preserve documented ownership and deployment environment. A job interest or technical note is not evidence of production experience. Do not infer metrics. Answer the question directly. For a technical question explain the actual backend contract, data flow, failure or trade-off where relevant. Distinguish a general engineering explanation from his documented implementation. For comparisons cover each named system; for a simple business question be concise.\n"
         + facts
     )
@@ -314,6 +326,7 @@ def stats(
     start: int = 0,
     end: int = 4102444800,
     project: str = "",
+    track: str = "",
     topic: str = "",
     page: int = 0,
 ):
@@ -321,8 +334,9 @@ def stats(
     filters = """ FROM question q JOIN visitor v ON v.id=q.visitor
         WHERE NOT v.is_evaluation AND q.at>=%s AND q.at<%s
         AND (%s='' OR %s=ANY(string_to_array(q.projects,',')))
+        AND (%s='' OR coalesce(q.track,'fullstack')=%s)
         AND (%s='' OR q.category=%s)"""
-    args = (start, end, project, project, topic, topic)
+    args = (start, end, project, project, track, track, topic, topic)
     with store.db() as c:
         topics = {
             row["category"]: row["n"]
@@ -339,6 +353,15 @@ def stats(
                 args,
             )
         }
+        tracks = {
+            row["track"]: row["n"]
+            for row in c.execute(
+                "SELECT coalesce(q.track,'fullstack') AS track,count(*) n"
+                + filters
+                + " GROUP BY coalesce(q.track,'fullstack')",
+                args,
+            )
+        }
         states = {
             row["state"]: row["n"]
             for row in c.execute(
@@ -346,7 +369,7 @@ def stats(
             )
         }
         rows = c.execute(
-            """SELECT q.id,q.at,q.original,q.projects,q.category,q.state,q.coverage,q.version,q.sources,
+            """SELECT q.id,q.at,q.original,q.projects,q.category,coalesce(q.track,'fullstack') AS track,q.state,q.coverage,q.version,q.sources,
             (SELECT verdict FROM review WHERE question_id=q.id ORDER BY id DESC LIMIT 1) AS latest_review"""
             + filters
             + " ORDER BY q.at DESC,q.id LIMIT 100 OFFSET %s",
@@ -357,6 +380,7 @@ def stats(
             "total": sum(topics.values()),
             "topics": topics,
             "projects": projects,
+            "tracks": tracks,
             "states": states,
             "rows": rows,
         },
@@ -398,6 +422,16 @@ def review(body: Review, request: Request):
                 )
             ],
         }
+
+
+for _track in ("fullstack", "frontend", "app", "java"):
+    @app.get(f"/{_track}", include_in_schema=False)
+    @app.get(f"/{_track}/", include_in_schema=False)
+    def track_page():
+        index_file = ROOT / "frontend/dist/index.html"
+        if not index_file.is_file():
+            raise Refused("not_found", 404)
+        return FileResponse(index_file, media_type="text/html")
 
 
 if (ROOT / "frontend/dist").is_dir():

@@ -9,7 +9,20 @@
   "assets": {
     "directory": "./.wrangler/site",
     "binding": "ASSETS",
-    "run_worker_first": ["/", "/resume", "/resume/api/*", "/api/*"],
+    "run_worker_first": [
+      "/",
+      "/resume",
+      "/resume/fullstack",
+      "/resume/fullstack/",
+      "/resume/app",
+      "/resume/app/",
+      "/resume/frontend",
+      "/resume/frontend/",
+      "/resume/java",
+      "/resume/java/",
+      "/resume/api/*",
+      "/api/*"
+    ],
   },
   "d1_databases": [
     {

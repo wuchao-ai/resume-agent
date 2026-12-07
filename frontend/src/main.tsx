@@ -1,30 +1,26 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import Markdown from "react-markdown";
 import { answerPlugins } from "./answerMarkdown";
 import "./style.css";
 import { Profile } from "./Profile";
 import { Admin } from "./Extra";
+import { TRACK_CONFIGS, apiUrl, parseTrack, promptsForTrack } from "./tracks";
 
 import { interviewPrompts } from "./interviewPrompts";
 
 const batchSize = 4;
-const follow = [
-  ["这里面他本人负责哪部分？", "能再讲讲技术取舍吗？", "有哪些可核实的成果？"],
-  [
-    "What was his own contribution?",
-    "What were the technical trade-offs?",
-    "Which outcomes are documented?",
-  ],
-];
 type Msg = {
   role: "user" | "assistant";
   content: string;
   sources?: string[];
 };
 type Balance = { remaining: number; limit: number };
-const url = (path: string) => new URL("api/" + path, document.baseURI).href;
+
 function App() {
+  const track = useMemo(() => parseTrack(location.pathname), []);
+  const cfg = TRACK_CONFIGS[track];
+  const orderedPrompts = useMemo(() => promptsForTrack(track, interviewPrompts), [track]);
   const [en, language] = useState(false),
     [input, edit] = useState(""),
     [msgs, messages] = useState<Msg[]>([]),
@@ -33,17 +29,21 @@ function App() {
   const [balance, setBalance] = useState<Balance | null>(null);
   const [jd, setJD] = useState(false);
   const [promptStart, setPromptStart] = useState(0);
-  const prompts = interviewPrompts.slice(promptStart, promptStart + batchSize);
+  const prompts = orderedPrompts.slice(promptStart, promptStart + batchSize);
   const flight = useRef(false),
-    box = useRef<HTMLTextAreaElement>(null);
+    box = useRef<HTMLTextAreaElement>(null),
+    chatSection = useRef<HTMLElement>(null);
   const t = (cn: string, eng: string) => (en ? eng : cn);
   const refresh = () =>
-    fetch(url("session"), { cache: "no-store" })
+    fetch(apiUrl("session"), { cache: "no-store" })
       .then((r) => {
         if (!r.ok) throw Error();
         return r.json();
       })
       .then(setBalance);
+  useEffect(() => {
+    document.title = cfg.pageTitle[Number(en)];
+  }, [cfg, en]);
   useEffect(() => {
     refresh().catch(() => error("服务连接失败 / Connection failed"));
   }, []);
@@ -108,7 +108,7 @@ function App() {
     ];
     messages(next);
     try {
-      const r = await fetch(url("chat"), {
+      const r = await fetch(apiUrl("chat"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -116,6 +116,7 @@ function App() {
           text,
           mode: jd ? "jd" : "chat",
           lang: en ? "en" : "zh",
+          track,
           history: original.slice(-6).map(({ role, content }) => ({
             role,
             content: content.slice(-4000),
@@ -176,14 +177,13 @@ function App() {
     }
   }
   return (
-    <main>
+    <main data-track={track}>
       <div className="wrap">
         <header className="top">
           <b className="brand" aria-hidden="true">W</b>
-          <div>
-            <strong>
-              {t("吴超 · 交互式简历", "Wu Chao · Interactive résumé")}
-            </strong>
+          <div className="brand-copy">
+            <strong>{cfg.brandTitle[Number(en)]}</strong>
+            <span>{cfg.brandSub[Number(en)]}</span>
           </div>
           <div className="tools">
             <label>
@@ -202,7 +202,17 @@ function App() {
           </div>
         </header>
         <div className="layout">
-          <section className="chat" id="resume-chat" tabIndex={-1}>
+          <Profile
+            en={en}
+            track={track}
+            onQuestion={(text) => {
+              setJD(false);
+              edit(text);
+              chatSection.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+              box.current?.focus();
+            }}
+          />
+          <section className="chat" id="resume-chat" ref={chatSection} tabIndex={-1}>
             <header className="chathead">
               <span className="wave" aria-hidden="true">{[12, 23, 32, 20, 10].map(h => <span key={h} style={{height:h}} />)}</span>
               <h2>{t("问问简历助手", "Ask the résumé assistant")}</h2>
@@ -211,7 +221,7 @@ function App() {
               </label>
             </header>
             <div className="messages">
-              {!msgs.length && <p className="welcome">{t("想了解我的哪段经历？", "What would you like to explore?")}</p>}
+              {!msgs.length && <p className="welcome">{cfg.welcome[Number(en)]}</p>}
               {msgs.map((m, i) => (
                 <div key={i} className={"row " + m.role}>
                   {m.role === "assistant" && <b className="badge">W</b>}
@@ -245,7 +255,7 @@ function App() {
               )}
               {msgs.at(-1)?.role === "assistant" && !busy && (
                 <div className="options">
-                  {follow[Number(en)].map((q) => (
+                  {cfg.follow[Number(en)].map((q) => (
                     <button key={q} onClick={() => ask(q)}>
                       {q}
                       <em aria-hidden="true">↗</em>
@@ -291,10 +301,7 @@ function App() {
                           "粘贴职位描述，与项目经历逐项对照",
                           "Paste a job description",
                         )
-                      : t(
-                          "输入你想了解的问题…",
-                          "Ask about a project or technical decision…",
-                        )
+                      : cfg.placeholder[Number(en)]
                   }
                 />
                 <div className="field-actions">
@@ -323,7 +330,7 @@ function App() {
                 <header>
                   <h3 id="prompt-heading">{t("推荐问题", "Suggested questions")}</h3>
                   <button type="button" className="prompt-refresh"
-                    onClick={() => setPromptStart(start => start + batchSize < interviewPrompts.length ? start + batchSize : 0)}>
+                    onClick={() => setPromptStart(start => start + batchSize < orderedPrompts.length ? start + batchSize : 0)}>
                     <svg key={promptStart} aria-hidden="true" viewBox="0 0 24 24" width="16" height="16"
                       fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M20 7v5h-5M4 17v-5h5" />
@@ -343,16 +350,16 @@ function App() {
               </section>
             )}
           </section>
-          <Profile en={en} onQuestion={text => {
-            setJD(false);
-            edit(text);
-            box.current?.focus();
-          }} />
         </div>
         <footer>
           {t(
             "AI 助手依据已公开的简历与项目资料生成回答，关键经历和数据请与本人核实。问题将发送给模型服务商；已受理的问题原文将长期保存，供作者分析。",
             "Answers are generated from public résumé and project notes. Confirm key facts with the author. Accepted questions are sent to the model provider and retained long-term for author analytics.",
+          )}
+          {track !== "fullstack" && (
+            <a className="footer-link" href="/resume/">
+              {t("查看完整全栈简历 ↗", "View full-stack résumé ↗")}
+            </a>
           )}
         </footer>
       </div>

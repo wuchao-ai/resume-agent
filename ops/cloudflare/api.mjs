@@ -3,6 +3,17 @@ import { balance } from "./ledger.mjs";
 import { chat } from "./chat.mjs";
 import { author } from "./author.mjs";
 
+const TRACK_PATHS = new Set([
+  "/resume/fullstack",
+  "/resume/fullstack/",
+  "/resume/app",
+  "/resume/app/",
+  "/resume/frontend",
+  "/resume/frontend/",
+  "/resume/java",
+  "/resume/java/",
+]);
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -13,7 +24,13 @@ export default {
     const path = url.pathname.startsWith("/resume/api/")
       ? url.pathname.slice("/resume".length)
       : url.pathname;
-    if (!path.startsWith("/api/")) return env.ASSETS.fetch(request);
+    if (!path.startsWith("/api/")) {
+      if (TRACK_PATHS.has(url.pathname)) {
+        const assetUrl = new URL("/resume/", url.origin);
+        return env.ASSETS.fetch(new Request(assetUrl, request));
+      }
+      return env.ASSETS.fetch(request);
+    }
     if (path === "/api/health") {
       const row = await env.DB.prepare(
         "SELECT active FROM cutover WHERE id=1",

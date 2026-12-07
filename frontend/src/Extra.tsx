@@ -1,10 +1,13 @@
 import React, { useState } from "react";
+import { TRACKS, apiUrl } from "./tracks";
+
 type Row = {
   id: string;
   at: number;
   original: string;
   projects: string;
   category: string;
+  track?: string;
   coverage: string;
   latest_review?: string;
   state: string;
@@ -14,6 +17,7 @@ type Stats = {
   total: number;
   topics: Record<string, number>;
   projects: Record<string, number>;
+  tracks?: Record<string, number>;
   rows: Row[];
 };
 export function Admin() {
@@ -21,6 +25,7 @@ export function Admin() {
     [data, set] = useState<Stats | null>(null),
     [err, error] = useState(""),
     [project, choose] = useState(""),
+    [track, chooseTrack] = useState(""),
     [topic, category] = useState(""),
     [start, from] = useState(""),
     [end, to] = useState(""),
@@ -29,10 +34,10 @@ export function Admin() {
   const [page, setPage] = useState(0);
   async function load(next = 0) {
     setPage(next);
-    const q = new URLSearchParams({ project, topic, page: String(next) });
+    const q = new URLSearchParams({ project, track, topic, page: String(next) });
     if (start) q.set("start", String(Date.parse(start) / 1000));
     if (end) q.set("end", String(Date.parse(end) / 1000 + 86400));
-    const r = await fetch("api/author/stats?" + q, {
+    const r = await fetch(apiUrl("author/stats?" + q), {
       headers: { Authorization: "Bearer " + key },
     });
     if (!r.ok) {
@@ -44,7 +49,7 @@ export function Admin() {
     set(await r.json());
   }
   async function update(id: string, verdict: string) {
-    const r = await fetch("api/author/review", {
+    const r = await fetch(apiUrl("author/review"), {
       method: "POST",
       headers: {
         Authorization: "Bearer " + key,
@@ -81,9 +86,15 @@ export function Admin() {
           aria-label="结束日期"
           onChange={(e) => to(e.target.value)}
         />
+        <select onChange={(e) => chooseTrack(e.target.value)}>
+          <option value="">全部视角</option>
+          {TRACKS.map((t) => (
+            <option key={t}>{t}</option>
+          ))}
+        </select>
         <select onChange={(e) => choose(e.target.value)}>
           <option value="">全部项目</option>
-          {["low-code", "quality-ai", "logistics", "insurance"].map((p) => (
+          {["low-code", "quality-ai", "logistics", "insurance", "bqms", "mobile-app", "yansu", "go-engineering"].map((p) => (
             <option key={p}>{p}</option>
           ))}
         </select>
@@ -106,6 +117,15 @@ export function Admin() {
           >
             下一页
           </button>
+          {data.tracks && (
+            <p>
+              视角 ·{" "}
+              {Object.entries(data.tracks)
+                .sort((a, b) => b[1] - a[1])
+                .map((v) => v.join(" "))
+                .join(" / ")}
+            </p>
+          )}
           <p>
             项目 ·{" "}
             {Object.entries(data.projects)
@@ -142,7 +162,7 @@ export function Admin() {
             .map((r) => (
               <article key={r.id}>
                 <small>
-                  {new Date(r.at * 1000).toLocaleString()} · {r.projects} ·{" "}
+                  {new Date(r.at * 1000).toLocaleString()} · {r.track || "fullstack"} · {r.projects} ·{" "}
                   {r.category} · {r.state}
                 </small>
                 <b>{r.original || "岗位分析（未保存 JD）"}</b>

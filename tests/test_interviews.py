@@ -12,19 +12,29 @@ class InterviewCatalog(unittest.TestCase):
         entries = json.loads((ROOT / "interviews.json").read_text())
         prompts = (ROOT.parent / "frontend/src/interviewPrompts.ts").read_text().splitlines()
         pairs = [json.loads(line.strip().rstrip(",")) for line in prompts if line.lstrip().startswith('["')]
-        self.assertEqual([e["id"] for e in entries], [f"Q{i:03d}" for i in range(1, 275)])
+        self.assertEqual([e["id"] for e in entries], [f"Q{i:03d}" for i in range(1, 595)])
         expected = [[e["zh"], e["en"]] for e in entries]
         self.assertCountEqual(pairs, expected)
         self.assertEqual(pairs[:4], expected[:4])
         self.assertEqual([pair for pair in pairs if pair in expected[:100]], expected[:100])
         self.assertIn(expected[100], pairs[4:8])
-        self.assertEqual(len(pairs), 274)
+        self.assertEqual(len(pairs), 594)
         deep = entries[124:174]
         self.assertEqual(len(deep), 50)
         self.assertIn(expected[124], pairs[8:12])
-        bqms_deep = entries[174:]
+        bqms_deep = entries[174:274]
         self.assertEqual(len(bqms_deep), 100)
         self.assertIn(expected[174], pairs[12:16])
+        app_deep = entries[274:374]
+        self.assertEqual(len(app_deep), 100)
+        go_deep = entries[374:464]
+        self.assertEqual(len(go_deep), 90)
+        node_deep = entries[464:514]
+        self.assertEqual(len(node_deep), 50)
+        fe_deep = entries[514:554]
+        self.assertEqual(len(fe_deep), 40)
+        ai_deep = entries[554:594]
+        self.assertEqual(len(ai_deep), 40)
         public = {c["id"]: c for c in load_public()}
         for item in deep:
             self.assertTrue(item["answer"].strip())
@@ -34,6 +44,15 @@ class InterviewCatalog(unittest.TestCase):
             self.assertTrue(item["answer"].strip())
             self.assertTrue(item["sources"])
             self.assertTrue(all(public[key]["project"] == "bqms" for key in item["sources"]))
+        for item in app_deep:
+            self.assertTrue(item["answer"].strip())
+            self.assertTrue(all(public[key]["project"] == "mobile-app" for key in item["sources"]))
+        for item in go_deep:
+            self.assertTrue(item["answer"].strip())
+            self.assertTrue(all(public[key]["project"] in ("yansu", "go-engineering") for key in item["sources"]))
+        for item in node_deep + fe_deep + ai_deep:
+            self.assertTrue(item["answer"].strip())
+            self.assertTrue(item["sources"])
         for e in entries:
             for text in (e["zh"], e["en"]):
                 with self.subTest(question=text):

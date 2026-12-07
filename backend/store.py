@@ -48,6 +48,7 @@ def initialize():
         month TEXT, original TEXT, lang TEXT, projects TEXT, category TEXT, sources TEXT,
         state TEXT, charged INTEGER, amount BIGINT);
         ALTER TABLE question ADD COLUMN IF NOT EXISTS candidate_sources TEXT;
+        ALTER TABLE question ADD COLUMN IF NOT EXISTS track TEXT NOT NULL DEFAULT 'fullstack';
         CREATE INDEX IF NOT EXISTS question_month ON question(month);
         CREATE INDEX IF NOT EXISTS question_owner ON question(visitor);
         """)
@@ -66,7 +67,7 @@ def balance(c, visitor):
     return {"limit": limit, "remaining": max(0, limit - used(c, visitor))}
 
 
-def reserve(visitor, rid, text, lang, projects, category, sources):
+def reserve(visitor, rid, text, lang, projects, category, sources, track="fullstack"):
     with db(True) as c:
         c.execute(
             "INSERT INTO visitor(id) VALUES(%s) ON CONFLICT DO NOTHING", (visitor,)
@@ -90,7 +91,7 @@ def reserve(visitor, rid, text, lang, projects, category, sources):
         if total + HOLD > CAP:
             raise Refused("monthly_budget", 429)
         c.execute(
-            "INSERT INTO question(id,visitor,at,month,original,lang,projects,category,sources,candidate_sources,state,charged,amount) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
+            "INSERT INTO question(id,visitor,at,month,original,lang,projects,category,sources,candidate_sources,track,state,charged,amount) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
             (
                 rid,
                 visitor,
@@ -102,6 +103,7 @@ def reserve(visitor, rid, text, lang, projects, category, sources):
                 category,
                 sources,
                 sources,
+                track,
                 "pending",
                 1,
                 HOLD,

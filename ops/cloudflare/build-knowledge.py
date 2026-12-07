@@ -17,7 +17,7 @@ aliases = {}
 for node in ast.parse((root / "backend/search.py").read_text()).body:
     if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name):
         name = node.targets[0].id
-        if name in ("PROJECTS", "TOPICS"):
+        if name in ("PROJECTS", "TOPICS", "TRACK_PROJECTS"):
             aliases[name] = ast.literal_eval(node.value)
 data = dict(cards=[{k: c[k] for k in ("id","project","title","kind","body")} for c in cards],
             entries=list(entries.values()), **aliases)

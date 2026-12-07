@@ -67,3 +67,26 @@ class ProjectKnowledge(unittest.TestCase):
             with self.subTest(question=question):
                 cards, _ = retrieve(question, ["bqms"])
                 self.assertIn(source, [c["id"] for c in cards[:3]])
+
+    def test_all_six_directions_reach_100_questions(self):
+        from backend.knowledge import ROOT
+        entries = json.loads((ROOT / "interviews.json").read_text())
+        buckets = {
+            "java": lambda s: s.startswith(("bqms-", "erp-")) or s in ("logistics-tms", "quality-architecture"),
+            "app": lambda s: s.startswith(("app-", "mining-")) or s == "logistics-mobile",
+            "go": lambda s: s.startswith("go-") or s == "yansu-go",
+            "node": lambda s: s.startswith("node-") or s in ("low-code-save", "jc-page-relations", "jc-generator", "jc-permissions", "jc-component-release", "jc-codegen-detail", "jc-service-relations", "jc-ai-execution", "jc-ai-runtime", "logistics-mobile", "insurance-api"),
+            "frontend": lambda s: s.startswith("fe-") or s in ("low-code-schema", "low-code-save", "jc-tree", "jc-events", "jc-history", "jc-save-input", "jc-assembly-graph", "jc-page-relations", "jc-ai-commit", "logistics-lists", "insurance-validation", "quality-delivery"),
+            "ai_agent": lambda s: s.startswith(("ai-", "quality-")) or s in ("jc-ai-execution", "jc-ai-commit", "jc-ai-runtime", "low-code-schema", "schema-notes", "yansu-go", "resume-retrieval"),
+        }
+        for direction, pred in buckets.items():
+            count = sum(1 for e in entries if any(pred(s) for s in e["sources"]))
+            self.assertGreaterEqual(count, 100, f"{direction} only has {count} questions")
+
+    def test_track_biased_broad_and_cross_track_explicit_retrieval(self):
+        cards, projects = retrieve("吴超做过哪些核心项目？", track="app")
+        self.assertTrue(any(p in ("mobile-app", "mining", "logistics") for p in projects), projects)
+        self.assertTrue(cards)
+        cards, projects = retrieve("北汽 BQMS 是怎么扩展 ClickHouse SQL 注入器的？", track="app")
+        self.assertEqual(projects, ["bqms"])
+        self.assertIn("bqms-clickhouse", [c["id"] for c in cards])

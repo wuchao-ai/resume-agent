@@ -2,9 +2,14 @@ import data from "./knowledge.json" with { type: "json" };
 
 import embeddings from "./vectors.json" with { type: "json" };
 function unpack(raw) {
-  const bytes = Int8Array.from(atob(raw), (c) => c.charCodeAt(0));
+  const bin = atob(raw);
+  const bytes = new Int8Array(bin.length);
   let square = 0;
-  for (const x of bytes) square += x * x;
+  for (let i = 0; i < bin.length; i++) {
+    const v = (bin.charCodeAt(i) << 24) >> 24;
+    bytes[i] = v;
+    square += v * v;
+  }
   return { bytes, norm: Math.sqrt(square) };
 }
 const documents = embeddings.map(([id, raw]) => ({ id, ...unpack(raw) }));
@@ -117,17 +122,28 @@ export function retrieve(ask, previous = [], query = null) {
       }
       ranks.sort((a, b) => b.score - a.score);
     }
-    cards = named.length
-      ? named.flatMap((p) =>
-          ranks
-            .filter((r) => r.c.project === p)
-            .slice(0, named.length > 1 ? 2 : 4)
-            .map((r) => r.c),
-        )
-      : ranks
-          .filter((r) => (query ? r.relevance > 42 : r.score > 2))
-          .slice(0, 4)
-          .map((r) => r.c);
+    const trackBias = new Set((data.TRACK_PROJECTS ?? {})[ask.track] ?? []);
+    const bias = (r) => (trackBias.has(r.c.project) ? 0.35 : 0);
+    const broad = /哪些项目|核心项目|代表项目|做过什么|擅长|full-stack|across projects|core projects/i.test(text);
+    if (named.length) {
+      cards = named.flatMap((p) =>
+        ranks
+          .filter((r) => r.c.project === p)
+          .slice(0, named.length > 1 ? 2 : 4)
+          .map((r) => r.c),
+      );
+    } else if (broad && trackBias.size) {
+      cards = ranks
+        .filter((r) => trackBias.has(r.c.project))
+        .slice(0, 4)
+        .map((r) => r.c);
+    } else {
+      cards = ranks
+        .filter((r) => (query ? r.relevance > 42 : r.score > 2))
+        .sort((a, b) => b.score + bias(b) - (a.score + bias(a)))
+        .slice(0, 4)
+        .map((r) => r.c);
+    }
   }
   return {
     cards,

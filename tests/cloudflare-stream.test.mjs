@@ -1,5 +1,46 @@
 import assert from "node:assert/strict";
-import { chat } from "../ops/cloudflare/chat.mjs";
+import api from "../ops/cloudflare/api.mjs";
+import { chat, validAsk } from "../ops/cloudflare/chat.mjs";
+
+assert.equal(
+  validAsk({
+    id: crypto.randomUUID(),
+    text: "测试",
+    mode: "chat",
+    lang: "zh",
+    track: "app",
+    history: [],
+  }),
+  true,
+);
+assert.equal(
+  validAsk({
+    id: crypto.randomUUID(),
+    text: "测试",
+    mode: "chat",
+    lang: "zh",
+    track: "invalid-track",
+    history: [],
+  }),
+  false,
+);
+
+const rewritten = [];
+const assetRes = await api.fetch(
+  new Request("https://dummy.test/resume/app/"),
+  {
+    ASSETS: {
+      async fetch(req) {
+        rewritten.push(new URL(req.url).pathname);
+        return new Response("<html>ok</html>", { status: 200 });
+      },
+    },
+  },
+  { waitUntil() {} },
+);
+assert.equal(assetRes.status, 200);
+assert.deepEqual(rewritten, ["/resume/"]);
+
 const writes = [];
 const db = {
   prepare(sql) {
@@ -29,6 +70,7 @@ const q = {
   text: "质量 AI 平台如何执行任务？",
   mode: "chat",
   lang: "zh",
+  track: "java",
   history: [],
 };
 for (const [lines, terminal] of [
