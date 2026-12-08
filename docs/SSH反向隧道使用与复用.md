@@ -47,6 +47,16 @@ ssh-keygen -t ed25519 -f "$HOME/.config/resume-agent/tunnel-key" -C "resume-agen
 
 将 `tunnel-key.pub` 公钥交给云端管理员，安装到专用转发账号的 `~/.ssh/authorized_keys`。私钥留在 Mac。后台脚本使用批处理模式，密钥认证须能在没有终端提示的情况下完成。云端 SSH 服务需允许该账号做远程 TCP 转发，监听地址保持回环。可在公钥行前加上 `restrict,port-forwarding,permitlisten="127.0.0.1:14973"`，并在账号层限制为仅远程转发、禁用交互会话。首次连接时，应通过可信渠道核对云端 SSH 主机指纹并保存至 Mac 用户的 known_hosts。
 
+此外，为防止维护 Mac 休眠、切网或意外断网后云端残留半开连接一直占住 `127.0.0.1:14973`，云端 `/etc/ssh/sshd_config` **文件末尾**应为转发账号配置服务端存活探测（`Match` 块须放在文件最后）：
+
+```sshconfig
+Match User resume-relay
+    ClientAliveInterval 20
+    ClientAliveCountMax 3
+```
+
+配置后执行 `sshd -t && systemctl reload sshd` 校验并平滑重载；失活连接会在约 60 秒内自动断开并释放回环端口。
+
 确认 Mac 代理软件提供的 **HTTP 代理端口**。它与 SSH 端口、14972、14973 分别承担不同职责。项目使用的中继允许 CONNECT 到 `api.openai.com:443` 和 `resume-agent-budget.wuchao441.workers.dev:443`；如需接入其他服务，要明确修改中继里的目标校验和上游 CONNECT 地址。
 
 ### 2. 在 Mac 上生成两个 launchd 配置
@@ -118,6 +128,7 @@ curl --noproxy '' --proxy http://127.0.0.1:14973 --max-time 12 \
 | 现象 | 优先检查 |
 |---|---|
 | 云端没有监听端口 | 查 Mac 配置目录的 `tunnel.log`，核对 SSH 账号、主机指纹、密钥、转发权限及云端端口占用 |
+| `tunnel.log` 报 `remote port forwarding failed for listen port 14973` | 云端残留半开 `sshd` 会话占用了 `127.0.0.1:14973`，在云端执行 `ss -tlnp 'sport = :14973'` 清理旧 `resume-relay` 会话，并确认服务端已配置 `ClientAliveInterval` |
 | 云端有监听，但 curl 无法取得 HTTP 响应 | 查 `relay.log` 和 `tunnel.log`，核对 Mac 网络、本机代理端口和中继允许的目标 |
 | curl 探测返回 401，但应用问答失败 | 核对应用进程实际读取的代理配置、API 密钥和后端错误记录 |
 
