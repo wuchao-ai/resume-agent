@@ -251,7 +251,7 @@ export const FULLSTACK_FLAGSHIPS: readonly {
   },
   {
     title: ["低代码页面设计器与 AI 装配平台", "Low-Code Visual Editor & AI Assembly"],
-    period: "2022.10 — 2026.07",
+    period: "2022.10 — 2026.11",
     accent: "#4f46e5",
     summary: [
       "Vue 3 + Pinia 设计器配合 NestJS 配置接口与 Vue SFC 源码生成；通过 PageChangeProposal 结构化校验与整轮原子撤销落地 AI 改页。",
@@ -411,8 +411,8 @@ export const APP_CARDS: readonly {
     badge: "GOV",
     name: ["便民政务服务与远程视频帮办 App", "Government Service & Remote Video App"],
     meta: [
-      "2023.08 — 2026.07 · Flutter 3 · iOS / Android / HarmonyOS",
-      "2023.08 — 2026.07 · Flutter 3 · iOS / Android / HarmonyOS",
+      "2023.08 — 2026.11 · Flutter 3 · iOS / Android / HarmonyOS",
+      "2023.08 — 2026.11 · Flutter 3 · iOS / Android / HarmonyOS",
     ],
     desc: [
       "基于 Melos 多包分层与 Riverpod + Bloc 状态机；整合 LiveKit 实时视频帮办防串房、100ms 互动消息批刷、Dio 并发 401 互斥刷新与三端原生桥接。",
@@ -694,7 +694,7 @@ export const JAVA_PROJECTS: readonly {
 }[] = [
   {
     title: ["北汽集团质量管理系统（BQMS）", "BAIC Quality Management (BQMS)"],
-    badge: "2026.07 — 至今",
+    badge: "2026.07 — 2026.11",
     summary: [
       "核心参与售后索赔与反索赔分摊、QIR 措施与 NPS 审批、多数据源栈、ClickHouse SQL 注入器、EasyExcel 线程池导入、FastDFS/OBS 与十余套异构系统防重放对接。",
       "Core Java backend developer across claims allocation, QIR/NPS, multi-DB stack, ClickHouse injector, EasyExcel pool imports, FastDFS/OBS & anti-replay gateways.",
